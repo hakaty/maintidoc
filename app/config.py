@@ -21,7 +21,12 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama", "openrouter"] = "ollama"
 
     ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_llm_model: str = "qwen2.5:7b-instruct"
+    # M8 fix: the fresh-clone reproducibility test showed this needs to
+    # match the actually-pulled Ollama tag -- "qwen2.5:7b-instruct" (no
+    # quantization suffix) 404s unless that exact unquantized tag has
+    # been pulled separately; the rest of the project (6 GB GPU sizing,
+    # docs/NOTE_TECHNIQUE.md) consistently assumes the q3_K_M quantization.
+    ollama_llm_model: str = "qwen2.5:7b-instruct-q3_K_M"
     ollama_vlm_model: str = "qwen2.5vl:3b"
     # Keeps the text LLM loaded in VRAM between questions (Ollama's own
     # default is 5 minutes) -- avoids a multi-second cold reload if the user

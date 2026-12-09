@@ -41,7 +41,7 @@ supplémentaire) et plus simple à mettre à jour.
 ollama --version
 
 # 2. Récupérer les modèles
-ollama pull qwen2.5:7b-instruct   # LLM texte (OLLAMA_LLM_MODEL)
+ollama pull qwen2.5:7b-instruct-q3_K_M   # LLM texte (OLLAMA_LLM_MODEL)
 ollama pull qwen2.5vl:3b          # VLM (images), OLLAMA_VLM_MODEL
 ```
 
@@ -55,7 +55,7 @@ accès admin) :
 
 ```bash
 docker compose --profile ollama up -d
-docker compose exec ollama ollama pull qwen2.5:7b-instruct
+docker compose exec ollama ollama pull qwen2.5:7b-instruct-q3_K_M
 docker compose exec ollama ollama pull qwen2.5vl:3b
 ```
 

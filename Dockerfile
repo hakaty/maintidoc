@@ -10,17 +10,32 @@ FROM python:3.11-slim AS base
 
 # System deps: PyMuPDF (fonts/rendering), Tesseract (reserved: no OCR
 # fallback is used yet, but the spec asks for it to be ready if one is
-# added), curl (HEALTHCHECK below), postgresql-client (`psql`/`pg_dump` --
+# added), curl (HEALTHCHECK below), postgresql-client-16 (`psql`/`pg_dump` --
 # scripts/import_index.py, run BY the no-GPU colleague INSIDE this
 # container, needs `psql` on a direct TCP connection to the `db` service;
 # there is no `docker` CLI in here to shell out to).
+#
+# M8 fix: the generic "postgresql-client" package on this Debian 13
+# (trixie) base resolves to v17, but docker-compose.yml's "db" service is
+# pgvector/pgvector:pg16 -- a v17 pg_dump emits session-level SET commands
+# (e.g. "SET transaction_timeout = 0") that a v16 server rejects with
+# "unrecognized configuration parameter", breaking every import on a fresh
+# clone. Pulling postgresql-client-16 specifically from the PGDG apt repo
+# (trixie's own repos only ship v17) keeps the client version matched to
+# the server version.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1 \
         libglib2.0-0 \
         tesseract-ocr \
         tesseract-ocr-fra \
         curl \
-        postgresql-client \
+        ca-certificates \
+        gnupg \
+    && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+        | gpg --dearmor -o /usr/share/keyrings/postgresql.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt trixie-pgdg main" \
+        > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends postgresql-client-16 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

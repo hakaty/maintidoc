@@ -20,7 +20,7 @@ def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert settings.llm_provider == "ollama"
     assert settings.database_url == "postgresql://maintidoc:maintidoc@127.0.0.1:5432/maintidoc"
-    assert settings.ollama_llm_model == "qwen2.5:7b-instruct"
+    assert settings.ollama_llm_model == "qwen2.5:7b-instruct-q3_K_M"
     assert settings.ollama_vlm_model == "qwen2.5vl:3b"
     assert settings.embedding_model == "BAAI/bge-m3"
     assert settings.embedding_batch_size == 16

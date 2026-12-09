@@ -12,7 +12,7 @@ machine, pas des garanties.
 2. Démarrer Docker Desktop si l'app tourne en conteneur, sinon lancer
    l'app native (`python -m streamlit run ui/streamlit_app.py`).
 3. S'assurer qu'Ollama tourne (`ollama serve` ou déjà démarré) et que le
-   modèle `qwen2.5:7b-instruct` est présent (`ollama list`).
+   modèle `qwen2.5:7b-instruct-q3_K_M` est présent (`ollama list`).
 4. Fermer les autres applications gourmandes en GPU (jeux, autre
    inférence) pour éviter un partage de VRAM (GPU 6 Go).
 5. Lancer `python -m scripts.demo_warmup` 1 à 2 minutes avant la démo

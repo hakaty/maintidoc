@@ -6,6 +6,9 @@
 
 FROM nvidia/cuda:12.6.0-runtime-ubuntu22.04 AS base
 
+# M8 fix: pin postgresql-client to v16 via PGDG, matching docker-compose.yml's
+# "db" service (pgvector/pgvector:pg16) -- see Dockerfile's comment for why
+# (a mismatched client emits SET commands the v16 server rejects).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         python3.11 \
         python3.11-venv \
@@ -15,7 +18,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         tesseract-ocr \
         tesseract-ocr-fra \
         curl \
-        postgresql-client \
+        ca-certificates \
+        gnupg \
+    && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+        | gpg --dearmor -o /usr/share/keyrings/postgresql.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt jammy-pgdg main" \
+        > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends postgresql-client-16 \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/bin/python3.11 /usr/bin/python
 
