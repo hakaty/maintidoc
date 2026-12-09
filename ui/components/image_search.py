@@ -127,7 +127,7 @@ def _render_match_card(match: RetrievedNode, is_best: bool, needs_review: bool =
 def is_above_rejection_threshold(matches: list[RetrievedNode], settings: Settings) -> bool:
     """Pure decision function (section 3): the top-1 CLIP score must clear
     `settings.image_min_score` (calibrated on real data, see
-    scripts/_calibrate_image_threshold.py) for this to be treated as a real
+    scripts/diagnostics/calibrate_image_threshold.py) for this to be treated as a real
     match rather than a coincidental/unrelated one."""
     if not matches:
         return False

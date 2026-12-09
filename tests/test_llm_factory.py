@@ -31,13 +31,13 @@ def test_get_llm_openrouter_returns_chat_openai() -> None:
     settings = _settings(
         llm_provider="openrouter",
         openrouter_api_key="sk-test",
-        openrouter_llm_model="qwen/qwen-2.5-7b-instruct",
+        openrouter_llm_model="qwen/qwen3-30b-a3b-instruct-2507",
     )
 
     llm = get_llm(settings)
 
     assert isinstance(llm, ChatOpenAI)
-    assert llm.model_name == "qwen/qwen-2.5-7b-instruct"
+    assert llm.model_name == "qwen/qwen3-30b-a3b-instruct-2507"
 
 
 def test_get_llm_ollama_passes_generation_overrides() -> None:
@@ -63,10 +63,10 @@ def test_get_vlm_openrouter_returns_chat_openai() -> None:
     settings = _settings(
         llm_provider="openrouter",
         openrouter_api_key="sk-test",
-        openrouter_vlm_model="qwen/qwen-2.5-vl-3b-instruct",
+        openrouter_vlm_model="qwen/qwen3-vl-8b-instruct",
     )
 
     vlm = get_vlm(settings)
 
     assert isinstance(vlm, ChatOpenAI)
-    assert vlm.model_name == "qwen/qwen-2.5-vl-3b-instruct"
+    assert vlm.model_name == "qwen/qwen3-vl-8b-instruct"

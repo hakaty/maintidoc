@@ -39,6 +39,9 @@ dev = [
     "ruff==0.17.3",
     "reportlab==5.1.0",
     "pillow==13.0.0",
+    # M8: docs/NOTE_TECHNIQUE.md -> .docx export (scripts/export_note_technique.py).
+    # Pure Python, no system dependency (e.g. no LibreOffice/pandoc needed).
+    "python-docx==1.2.0",
 ]
 # Reserved, pinned version for the fixed project stack (CLAUDE.md). Not installed
 # and not imported anywhere up to this milestone -- introduced starting with M7

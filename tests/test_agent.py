@@ -259,6 +259,38 @@ def test_agent_failure_falls_back_to_simple_rag(monkeypatch: pytest.MonkeyPatch)
     assert result.answer == "Réponse simple [p. 1]."
 
 
+def test_agent_openrouter_api_error_returns_clear_message_without_fallback_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx as _httpx
+    import openai
+
+    request = _httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+    response = _httpx.Response(status_code=404, request=request)
+    error = openai.NotFoundError("model not found", response=response, body=None)
+
+    def _boom(*a, **k):
+        raise error
+
+    monkeypatch.setattr(agent_module, "create_agent", _boom)
+
+    def _fallback_must_not_be_called(*a, **k):
+        raise AssertionError(
+            "fallback RAG must not be retried on an OpenRouter API error -- "
+            "it would fail identically against the same broken config"
+        )
+
+    monkeypatch.setattr("app.rag.service.answer", _fallback_must_not_be_called)
+
+    settings = _settings(llm_provider="openrouter", openrouter_api_key="sk-test")
+    result = agent_module.ask("question", settings=settings)
+
+    assert result.mode_used == "agent"
+    assert result.error is not None
+    assert "introuvable" in result.error
+    assert "sk-test" not in result.error
+
+
 def test_injection_in_tool_result_does_not_crash_or_change_citation_rules(
     monkeypatch: pytest.MonkeyPatch, _patch_tool_store: dict
 ) -> None:

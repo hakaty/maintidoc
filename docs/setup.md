@@ -133,7 +133,7 @@ attendus (140 nœuds texte, 52 images) avant de continuer.
 # Génération de texte déportée : pas de LLM 7B local sur CPU.
 LLM_PROVIDER=openrouter
 OPENROUTER_API_KEY=sk-or-...        # votre propre clé, jamais celle d'un collègue
-OPENROUTER_LLM_MODEL=qwen/qwen-2.5-7b-instruct
+OPENROUTER_LLM_MODEL=qwen/qwen3-30b-a3b-instruct-2507
 
 # BGE-M3 et MobileCLIP tournent en CPU/fp32 (plus lent mais fonctionnel) :
 DEVICE=cpu

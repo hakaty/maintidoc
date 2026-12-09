@@ -1,3 +1,4 @@
+import openai
 from langchain_core.language_models import BaseChatModel
 from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
@@ -79,3 +80,31 @@ def get_vlm(settings: Settings | None = None) -> BaseChatModel:
     if settings.llm_provider == "ollama":
         return _build_ollama(settings.ollama_vlm_model, settings)
     return _build_openrouter(settings.openrouter_vlm_model, settings)
+
+
+def openrouter_error_message(exc: Exception, settings: Settings) -> str | None:
+    """M8 section 2.2: `langchain_openai.ChatOpenAI` (used for the
+    OpenRouter path) raises `openai` SDK exceptions directly -- these used
+    to crash the app (only `httpx.HTTPError` was caught). Maps the common
+    ones to a clear French message; never includes the API key. Returns
+    None if `exc` isn't one of these (caller should re-raise/handle it
+    another way)."""
+    if not isinstance(exc, openai.APIError):
+        return None
+    if isinstance(exc, openai.NotFoundError):
+        return (
+            f"Modèle OpenRouter introuvable : {settings.openrouter_llm_model} -- "
+            "mettez à jour OPENROUTER_LLM_MODEL dans .env."
+        )
+    if isinstance(exc, openai.AuthenticationError):
+        return "Clé OpenRouter invalide."
+    if isinstance(exc, openai.RateLimitError):
+        return "Trop de requêtes, réessayez dans un instant."
+    if isinstance(exc, openai.PermissionDeniedError):
+        return "Crédit OpenRouter épuisé."
+    # 402 Payment Required has no dedicated openai-SDK subclass -- it
+    # surfaces as a generic APIStatusError with that status code.
+    status_code = getattr(exc, "status_code", None)
+    if status_code == 402:
+        return "Crédit OpenRouter épuisé."
+    return f"Erreur OpenRouter : {exc}"

@@ -1,7 +1,7 @@
 """Direct (no-browser) timing profile of app.rag.retriever.retrieve_by_image,
 step by step -- model load, image embedding, DB query, rendering data prep.
 
-Usage: python -m scripts._profile_image_search [image_path]
+Usage: python -m scripts.diagnostics.profile_image_search [image_path]
 """
 
 import sys

@@ -26,7 +26,7 @@ from dataclasses import dataclass
 import psycopg
 import streamlit as st
 
-from app.config import Settings, get_settings
+from app.config import Settings, detect_env_issues, get_settings
 from app.device import resolve_device
 from ui.icons import status_dot
 
@@ -136,6 +136,13 @@ def render_sidebar(
             else:
                 _status_row(True, "OpenRouter configuré", "OpenRouter configuré")
             st.caption(_gpu_or_cpu_label(settings))
+
+        # M8 section 2.3: duplicate .env keys or an empty OpenRouter key are
+        # silently accepted by pydantic-settings (last occurrence wins) --
+        # surfaced here so a misconfiguration never looks like a mystery
+        # crash later. Never shows the key value itself.
+        for issue in detect_env_issues():
+            st.warning(issue, icon=":material/warning:")
 
         with st.expander("Réglages avancés", icon=":material/tune:"):
             provider_options = ["ollama"]

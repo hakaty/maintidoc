@@ -266,6 +266,59 @@ def test_llm_unreachable_returns_error_object_without_crashing(
     assert result.answer == ""
 
 
+def _fake_openai_error(exc_cls, **kwargs):
+    import httpx as _httpx
+    import openai
+
+    request = _httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+    response = _httpx.Response(status_code=kwargs.pop("status_code", 400), request=request)
+    if exc_cls is openai.RateLimitError:
+        return exc_cls("rate limited", response=response, body=None)
+    if exc_cls is openai.NotFoundError:
+        return exc_cls("model not found", response=response, body=None)
+    if exc_cls is openai.AuthenticationError:
+        return exc_cls("invalid key", response=response, body=None)
+    if exc_cls is openai.PermissionDeniedError:
+        return exc_cls("no credit", response=response, body=None)
+    return exc_cls("boom", response=response, body=None)
+
+
+@pytest.mark.parametrize(
+    ("exc_cls_name", "expected_substring"),
+    [
+        ("NotFoundError", "introuvable"),
+        ("AuthenticationError", "invalide"),
+        ("RateLimitError", "Trop de requêtes"),
+        ("PermissionDeniedError", "épuisé"),
+    ],
+)
+def test_openrouter_api_errors_return_clear_french_messages(
+    monkeypatch: pytest.MonkeyPatch, exc_cls_name: str, expected_substring: str
+) -> None:
+    import openai
+
+    node = _node(page=4, content_type="text")
+    _patch_retrieve(monkeypatch, RetrievalResult(nodes=[node], best_score=0.9, refused=False))
+
+    exc_cls = getattr(openai, exc_cls_name)
+    error = _fake_openai_error(exc_cls)
+
+    class _BrokenLLM:
+        def invoke(self, prompt: str):
+            raise error
+
+    monkeypatch.setattr(service_module, "get_llm", lambda *a, **k: _BrokenLLM())
+
+    settings = _settings(llm_provider="openrouter", openrouter_api_key="sk-test")
+    result = service_module.answer("question", settings=settings)
+
+    assert result.error is not None
+    assert expected_substring in result.error
+    assert "sk-test" not in result.error
+    assert result.refused is False
+    assert result.answer == ""
+
+
 def test_provider_switch_reflected_in_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     node = _node(page=4, content_type="text")
     _patch_retrieve(monkeypatch, RetrievalResult(nodes=[node], best_score=0.9, refused=False))

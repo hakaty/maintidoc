@@ -29,13 +29,14 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
 from pathlib import Path
 
+import openai
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.messages import HumanMessage
 
 from app.agent.tools import EvidenceLedger, build_tools
 from app.config import Settings, get_settings
-from app.llm_factory import get_llm
+from app.llm_factory import get_llm, openrouter_error_message
 from app.rag import service
 from app.rag.condense import condense_question
 from app.rag.retriever import _apply_budget
@@ -195,7 +196,23 @@ def ask(
         _update_history(session_id, history, question, answer_obj.answer)
         return answer_obj
 
-    except Exception as exc:  # noqa: BLE001 -- any agent failure falls back to simple RAG
+    except openai.APIError as exc:
+        # M8 section 2.2: an OpenRouter config problem (bad model, bad key,
+        # no credit, rate limit) affects every LLM call this request would
+        # make, including the fallback's -- skip the pointless retry and
+        # surface the clear message directly instead of masking it behind
+        # a second identical failure. Never includes the key.
+        logger.warning("Agent failed with an OpenRouter/LLM API error (%s)", exc)
+        return RAGAnswer(
+            answer="",
+            refused=False,
+            injection_detected=injection_detected,
+            model=model,
+            provider=settings.llm_provider,
+            error=openrouter_error_message(exc, settings),
+            mode_used="agent",
+        )
+    except Exception as exc:  # noqa: BLE001 -- any other agent failure falls back to simple RAG
         logger.warning("Agent failed (%s); falling back to simple RAG", exc)
         fallback = service.answer(question, image_path=image_path, settings=settings)
         fallback.mode_used = "fallback_rag"

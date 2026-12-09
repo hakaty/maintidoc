@@ -11,22 +11,14 @@ from pathlib import Path
 import pymupdf
 from llama_index.core.schema import BaseNode, ImageNode, TextNode
 
-from app.ingestion.chunking import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE, chunk_documents
+from app.ingestion.chunking import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE
 from app.ingestion.extract_images import (
     DEFAULT_ICON_MAX_PX,
     DEFAULT_LOGO_PAGE_RATIO,
     DEFAULT_MIN_IMAGE_PX,
-    extract_images,
-    image_to_node,
 )
-from app.ingestion.extract_tables import extract_tables, table_to_node
-from app.ingestion.extract_text import extract_text
-from app.ingestion.extract_vector_figures import (
-    DEFAULT_CLUSTER_MARGIN_PT,
-    DEFAULT_MIN_AREA_PT2,
-    extract_vector_figures,
-)
-from app.ingestion.repeated_lines import detect_repeated_lines, remove_repeated_lines
+from app.ingestion.extract_vector_figures import DEFAULT_CLUSTER_MARGIN_PT, DEFAULT_MIN_AREA_PT2
+from app.ingestion.llamaindex_reader import MaintidocPDFReader, ReaderParams
 
 logger = logging.getLogger(__name__)
 
@@ -129,87 +121,34 @@ def run_extraction(
             logger.info("unchanged: %s (sha256=%s)", pdf_path, pdf_sha256[:12])
             return ExtractionResult(processed_dir=processed_dir, manifest=existing, unchanged=True)
 
-    # extract_text runs first (not extract_tables, despite find_tables() being
-    # the costly step it also shares via the bbox cache -- whichever of the
-    # two runs first warms that cache either way): repeated_lines is detected
-    # from its output and threaded into extract_tables/extract_images/
-    # extract_vector_figures so their caption picker never returns a running
-    # header/footer line.
-    documents = extract_text(pdf_path, pdf_sha256)
-    repeated_lines = detect_repeated_lines(documents)
-    repeated_patterns = frozenset(repeated_lines)
-    cleaned_documents = remove_repeated_lines(documents, repeated_lines)
-
-    tables = extract_tables(pdf_path, pdf_sha256, repeated_patterns)
-    images, skipped_images = extract_images(
-        pdf_path,
-        pdf_sha256,
+    # M8 section 1.1: the ONLY place text/table/image/vector-figure
+    # extraction is invoked -- a llama_index.core.readers.base.BaseReader
+    # subclass (app.ingestion.llamaindex_reader.MaintidocPDFReader),
+    # instead of the sequence of PyMuPDF calls being duplicated here. See
+    # that module's docstring for why PyMuPDF still does the byte-level
+    # parsing underneath (no LlamaIndex-native reader extracts table grids
+    # or classifies pictograms vs. figures for this domain).
+    reader = MaintidocPDFReader(
         media_dir,
-        params.min_image_px,
-        params.logo_page_ratio,
-        params.icon_max_px,
-        repeated_patterns,
+        ReaderParams(
+            chunk_size=params.chunk_size,
+            chunk_overlap=params.chunk_overlap,
+            min_image_px=params.min_image_px,
+            logo_page_ratio=params.logo_page_ratio,
+            icon_max_px=params.icon_max_px,
+            vector_min_area=params.vector_min_area,
+            vector_cluster_margin=params.vector_cluster_margin,
+        ),
     )
-
-    table_bboxes_by_page: dict[int, list[pymupdf.Rect]] = {}
-    for table in tables:
-        table_bboxes_by_page.setdefault(table.page, []).append(pymupdf.Rect(table.bbox))
-
-    embedded_bboxes_by_page: dict[int, list[pymupdf.Rect]] = {}
-    for image in images:
-        embedded_bboxes_by_page.setdefault(image.page, []).append(pymupdf.Rect(image.bbox))
-
-    vector_figures = extract_vector_figures(
-        pdf_path,
-        pdf_sha256,
-        media_dir,
-        table_bboxes_by_page,
-        embedded_bboxes_by_page,
-        params.vector_min_area,
-        params.vector_cluster_margin,
-        repeated_patterns=repeated_patterns,
-    )
-    all_images = images + vector_figures
-
-    image_ids_by_page: dict[int, list[str]] = {}
-    for image in all_images:
-        image_ids_by_page.setdefault(image.page, []).append(image.image_id)
-
-    table_ids_by_page: dict[int, list[str]] = {}
-    for table in tables:
-        table_ids_by_page.setdefault(table.page, []).append(table.table_id)
-
-    chunks = chunk_documents(
-        cleaned_documents,
-        pdf_sha256,
-        str(pdf_path),
-        image_ids_by_page,
-        table_ids_by_page,
-        chunk_size=params.chunk_size,
-        chunk_overlap=params.chunk_overlap,
-    )
-
-    nodes: list[BaseNode] = list(chunks)
-    nodes.extend(table_to_node(table, pdf_sha256, str(pdf_path)) for table in tables)
-    nodes.extend(image_to_node(image, pdf_sha256, str(pdf_path)) for image in all_images)
+    nodes: list[BaseNode] = reader.load_data(pdf_path, pdf_sha256=pdf_sha256)
 
     processed_dir.mkdir(parents=True, exist_ok=True)
     with nodes_path.open("w", encoding="utf-8") as fh:
         for node in nodes:
             fh.write(node_to_line(node) + "\n")
 
-    scanned_pages = sorted(
-        document.metadata["page"] for document in documents if document.metadata["scanned"]
-    )
-
-    images_by_source: dict[str, int] = {}
-    images_by_kind: dict[str, int] = {}
-    for image in all_images:
-        images_by_source[image.source] = images_by_source.get(image.source, 0) + 1
-        images_by_kind[image.kind] = images_by_kind.get(image.kind, 0) + 1
-
     skipped_by_reason: dict[str, int] = {}
-    for skipped in skipped_images:
+    for skipped in reader.last_skipped_images:
         skipped_by_reason[skipped.reason] = skipped_by_reason.get(skipped.reason, 0) + 1
 
     manifest = {
@@ -219,17 +158,17 @@ def run_extraction(
         "extraction_date": datetime.now(UTC).isoformat(),
         "parameters": asdict(params),
         "counts": {
-            "text_chunks": len(chunks),
-            "tables": len(tables),
-            "images_kept": len(all_images),
-            "images_skipped": len(skipped_images),
-            "images_by_source": images_by_source,
-            "images_by_kind": images_by_kind,
+            "text_chunks": reader.last_text_chunk_count,
+            "tables": reader.last_table_count,
+            "images_kept": reader.last_image_count,
+            "images_skipped": len(reader.last_skipped_images),
+            "images_by_source": reader.last_images_by_source,
+            "images_by_kind": reader.last_images_by_kind,
             "images_skipped_by_reason": skipped_by_reason,
         },
-        "scanned_pages": scanned_pages,
-        "skipped_images": [asdict(skipped) for skipped in skipped_images],
-        "repeated_lines_removed": sorted(repeated_lines.values()),
+        "scanned_pages": reader.last_scanned_pages,
+        "skipped_images": [asdict(skipped) for skipped in reader.last_skipped_images],
+        "repeated_lines_removed": sorted(reader.last_repeated_lines.values()),
         "library_versions": _library_versions(),
     }
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -30,8 +30,14 @@ class Settings(BaseSettings):
 
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_llm_model: str = "qwen/qwen-2.5-7b-instruct"
-    openrouter_vlm_model: str = "qwen/qwen-2.5-vl-3b-instruct"
+    # M8: qwen-2.5-7b-instruct / qwen-2.5-vl-3b-instruct were removed from
+    # OpenRouter's catalogue (404 Not Found). Replacements verified live
+    # against GET https://openrouter.ai/api/v1/models on 2026-11-26.
+    # OpenRouter model names change over time -- if these start 404ing,
+    # re-check that endpoint and update OPENROUTER_LLM_MODEL/
+    # OPENROUTER_VLM_MODEL in .env (no code change needed).
+    openrouter_llm_model: str = "qwen/qwen3-30b-a3b-instruct-2507"
+    openrouter_vlm_model: str = "qwen/qwen3-vl-8b-instruct"
 
     embedding_model: str = "BAAI/bge-m3"
     embedding_batch_size: int = 16
@@ -71,7 +77,7 @@ class Settings(BaseSettings):
     # on a much larger/harder set: 51 perturbed figure crops + 20 "screen
     # photo" full-page simulations (moire/perspective/glare/downscale/
     # partial-crop) vs. 66 locally-generated unrelated images across 11
-    # families -- see scripts/_calibrate_image_threshold.py). Never guessed.
+    # families -- see scripts/diagnostics/calibrate_image_threshold.py). Never guessed.
     # Calibrated against the FINAL image index (after the M7.4b section 4
     # black-thumbnail/smask extraction fix and a clean VLM re-enrichment --
     # an earlier calibration pass run while those were still in flight gave
@@ -104,6 +110,44 @@ class Settings(BaseSettings):
                 "(get one at https://openrouter.ai/keys)."
             )
         return self
+
+
+def detect_env_issues(env_path: Path = Path(".env")) -> list[str]:
+    """M8 section 2.3: catch .env mistakes pydantic-settings swallows
+    silently (it keeps only the LAST occurrence of a duplicate key, with
+    no warning) -- duplicate keys (e.g. OPENROUTER_API_KEY defined twice,
+    the last one empty) and an empty OpenRouter key while
+    LLM_PROVIDER=openrouter. Returns French warning strings for display
+    in the UI sidebar; never includes the key value itself."""
+    if not env_path.is_file():
+        return []
+    seen: dict[str, int] = {}
+    provider = None
+    openrouter_key_empty = True
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        seen[key] = seen.get(key, 0) + 1
+        if key == "LLM_PROVIDER":
+            provider = value.strip()
+        elif key == "OPENROUTER_API_KEY" and value.strip():
+            openrouter_key_empty = False
+
+    issues: list[str] = []
+    duplicates = sorted(k for k, n in seen.items() if n > 1)
+    if duplicates:
+        issues.append(
+            "Clés dupliquées dans .env (seule la dernière valeur est utilisée, "
+            "sans avertissement) : " + ", ".join(duplicates)
+        )
+    if provider == "openrouter" and openrouter_key_empty:
+        issues.append(
+            "LLM_PROVIDER=openrouter mais OPENROUTER_API_KEY est vide ou absente."
+        )
+    return issues
 
 
 @lru_cache

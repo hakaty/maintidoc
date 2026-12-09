@@ -11,7 +11,10 @@ ou OpenRouter en repli), interface Streamlit, puis RAG agentique avec
 LangChain.
 
 Pas de serveur MCP, pas de tickets, pas de bot, pas de fine-tuning de
-reranker, pas de comptes utilisateurs dans cette partie du projet.
+reranker, pas de comptes utilisateurs dans cette partie du projet. Le
+système ne pilote aucune machine et ne fournit aucun diagnostic garanti.
+
+![Interface Streamlit -- réponse avec citation](docs/design/screenshots/1-assistant-app-answered-light.png)
 
 ## Avancement
 
@@ -23,13 +26,29 @@ reranker, pas de comptes utilisateurs dans cette partie du projet.
 | 4  | Vectorisation PGVector                      | ✅ |
 | 5  | RAG : requête & génération                  | ✅ |
 | 6  | Interface Streamlit                         | ✅ |
-| 7  | RAG agentique LangChain                     | ⏳ |
-| 8  | Note technique & démo                       | ⏳ |
+| 7  | RAG agentique LangChain                     | ✅ |
+| 8  | Conformité, note technique, démo, release   | ✅ |
+
+## Documents de la Partie I
+
+- [docs/00_conformite.md](docs/00_conformite.md) -- matrice de conformité
+  (6 tâches + 4 livrables, preuves).
+- [docs/NOTE_TECHNIQUE.md](docs/NOTE_TECHNIQUE.md) /
+  `docs/NOTE_TECHNIQUE.docx` -- choix techniques, limites, exemples de
+  questions/réponses réels, évaluation.
+- [docs/DEMO.md](docs/DEMO.md) -- script de démonstration (7-10 min).
 
 ## Démarrage
 
 Voir [docs/setup.md](docs/setup.md). Le code est généré milestone par
 milestone (voir `prompts/`).
+
+### Tests
+
+```powershell
+python -m ruff check .
+python -m pytest -q
+```
 
 ## Interface Streamlit
 

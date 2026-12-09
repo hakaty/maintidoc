@@ -13,11 +13,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
+import openai
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
-from app.llm_factory import get_llm
+from app.llm_factory import get_llm, openrouter_error_message
 from app.rag.condense import condense_question
 from app.rag.retriever import RetrievedNode, retrieve, retrieve_by_image
 
@@ -593,6 +594,19 @@ def answer(
             model=prepared.model,
             provider=prepared.provider,
             error=f"LLM unreachable: {exc}",
+            timings={"retrieval_ms": prepared.retrieval_ms},
+        )
+    except openai.APIError as exc:
+        # M8 section 2.2: OpenRouter errors (model 404, bad key, no
+        # credit, rate limit) used to crash the app -- only httpx.HTTPError
+        # was caught. Never includes the key.
+        return RAGAnswer(
+            answer="",
+            refused=False,
+            injection_detected=prepared.injection_detected,
+            model=prepared.model,
+            provider=prepared.provider,
+            error=openrouter_error_message(exc, settings),
             timings={"retrieval_ms": prepared.retrieval_ms},
         )
     generation_ms = round((time.monotonic() - gen_start) * 1000, 1)

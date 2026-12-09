@@ -317,7 +317,7 @@ def _capture_image_search_result(page, base_url: str, out_prefix: str, server_lo
     # earlier design draft caused every run to time out at 300s even though
     # the real page already rendered correct results within ~5s). Up to
     # 300s, no fixed sleeps -- the first search in a cold process pays a
-    # one-time CUDA/model warm-up cost (see scripts/_profile_image_search.py).
+    # one-time CUDA/model warm-up cost (see scripts/diagnostics/profile_image_search.py).
     page.wait_for_selector("text=Meilleure correspondance", timeout=300_000)
     page.wait_for_timeout(500)
     out = OUTPUT_DIR / f"{out_prefix}.png"
