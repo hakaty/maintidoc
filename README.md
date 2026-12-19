@@ -19,8 +19,6 @@ L’étape E2.2 ajoute un client MCP de consultation et un graphe LangGraph
 pour associer les observations d’une image, les sources documentaires et
 l’historique de maintenance. La création de tickets relève d’E2.3.
 
-![Interface Streamlit sur le guide synthétique MDX-100](docs/screenshots/streamlit.png)
-
 ## Vérification E2.2
 
 Sur le poste de référence, la question documentaire sourcée a pris **19,8 s**
@@ -34,19 +32,19 @@ Les captures publiques utilisent des données pédagogiques. Les panneaux MCP
 présentent les résultats réels du serveur local. Le diagramme vient du
 graphe compilé.
 
+### Interface Streamlit et graphe LangGraph
+
+![Interface Streamlit sur le guide synthétique MDX-100](docs/screenshots/streamlit.png)
+
 ![Diagramme du graphe LangGraph](docs/screenshots/langgraph.png)
 
-<details>
-<summary>Recherche documentaire et recherche par image</summary>
+### Recherche documentaire et recherche par image
 
 ![Réponse Streamlit avec citations du guide synthétique](docs/screenshots/recherche-documentaire-citations.png)
 
 ![Figures pédagogiques retrouvées avec MobileCLIP](docs/screenshots/recherche-visuelle.png)
 
-</details>
-
-<details>
-<summary>Outils MCP, historique et scénario combiné</summary>
+### Outils MCP, historique et scénario combiné
 
 ![Outils annoncés par le serveur MCP](docs/screenshots/mcp-outils.png)
 
@@ -57,14 +55,9 @@ Le scénario synthétique a réuni le panneau, l’analyse visuelle, une citatio
 
 ![Scénario combiné synthétique réussi](docs/screenshots/scenario-combine.png)
 
-</details>
-
-<details>
-<summary>Résultats des tests</summary>
+### Résultats des tests
 
 ![Sortie réelle de la suite pytest](docs/screenshots/tests.png)
-
-</details>
 
 ## Avancement
 
