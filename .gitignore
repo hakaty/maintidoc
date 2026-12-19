@@ -15,6 +15,10 @@ data/media/*
 # Extraction pipeline output (M2): fully regenerable from data/pdf/.
 data/processed/
 
+# PDF et fichiers d’index générés pour le corpus M10.
+data/corpus/pdf/
+data/corpus/runtime/
+
 # scripts/export_index.py output: a packaged copy of data/processed +
 # data/media for a colleague -- regenerable, not committed (same reason as
 # those two directories above).
@@ -53,6 +57,8 @@ exports/
 dist/
 *.zip
 *.sql
+!app/mcp/schema_v001.sql
+!app/mcp/demo_data.sql
 *.dump
 
 docs/diagnostics/*.png
