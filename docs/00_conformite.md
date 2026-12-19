@@ -85,3 +85,40 @@ suivantes sont connues et anticipées :
   LangGraph interne, mais sans nœuds/arêtes définis à la main) ; pas de
   serveur MCP, pas de système de tickets, pas de bot Telegram ; le jeu
   d'évaluation compte 33 questions, pas ~150 scénarios.
+## Complément — conformité du M10 au cahier des charges complet
+
+Les preuves d’exécution et les limites sont détaillées dans le
+[rapport M10](M10_REPORT.md).
+
+| Exigence | Section du cahier des charges | État et preuve |
+| --- | --- | --- |
+| 30 à 50 documents autorisés, deux familles | §2 | 36 PDF pédagogiques, 18 par famille. Contenu original et empreintes dans le manifeste M10. |
+| LlamaIndex, PyMuPDF, OCR, stockage local et pgvector | §3 et §4.1 | Le lecteur existant déclenche Tesseract pour les pages matricielles. L’index M10 conserve ses propres tables PostgreSQL et ses médias. |
+| Document, version, page, élément et groupes | §4.1 | Registre versionné et métadonnées héritées par les nœuds. Empreintes de fichier et chemins contrôlés. |
+| Recherche dense et hybride, fusion et images | §4.2 | BGE-M3, PGVectorStore, fusion RRF du RAG et MobileCLIP. Benchmark de légendes françaises dans eval/. |
+| Contrôle d’accès avant et après récupération | §4.2 et §9 | Filtres documentaires structurés pris en compte par les requêtes M10. Authentification et autorisation réservées au M11. |
+| Références multimodales vérifiables | §4.2 et §7 | La réponse M10 résout chaque jeton vers un élément récupéré, sa page et sa version. Le profil d’index identifie les encodeurs et le prompt a une version. |
+| Tests d’injection OCR | §9 | Un scan original contient une instruction factice. Le test OCR et les tests du contexte de génération distinguent sources et instructions. |
+| MCP, approbation, adaptation de modèle, MLOps | §5, §6 et §11 | Jalons ultérieurs de la feuille de route. |
+
+## Complément E2.1 — Serveur MCP local
+
+| Exigence | Preuve E2.1 |
+| --- | --- |
+| §1, §3, §6. Service de maintenance indépendant | SDK officiel, transport stdio et PostgreSQL relationnel dédié. Découverte des trois outils par le client SDK. |
+| §7. Sorties structurées | Contrat Pydantic avec statut, données, erreur et message. |
+| §9. Autorisations et actions sensibles | Refus côté serveur par identité et équipement. Lecture seule. Création de tickets conditionnée à une approbation vérifiable, disponible à partir d’E2.3. |
+| §10 et §13. Validation et livrables | Tests du véritable protocole et de PostgreSQL, documentation et données fictives reproductibles. |
+
+Voir le [guide MCP](MCP.md). L’intégration du client à l’agent reste réservée à E2.2. Le M10 demeure suspendu.
+
+## Complément E2.2 — Orchestration explicite
+
+| Exigence | Preuve E2.2 |
+| --- | --- |
+| §3 et §6. Orchestration et connexion | `StateGraph` conditionnel, client MCP stdio et outils de consultation vérifiés. |
+| §4 et §7. Preuves et réponses structurées | Récupération de la Partie I filtrée sur l’empreinte du manuel, citations associées aux nœuds et sortie Pydantic. Le parcours combiné a vérifié une citation page 20 et rapporté deux interventions MCP en 41,594 s avec un passage demandé explicitement. |
+| §8 et §9. Incertitude, accès et budgets | Clarification, identité locale de confiance, trois appels d’outils MCP au maximum par demande, six appels modèle au maximum et annulation à l’échéance globale. |
+| §10 et §13. Validation et documentation | Suite intégrale de clôture avec 480 réussites, zéro échec et un test historique ignoré. La formulation générique avec image demande une précision en 26,000 s et conserve l’historique. Voir le [rapport E2.2](E2_2_REPORT.md). |
+
+L’approbation humaine, la reprise après interruption et l’écriture des tickets relèvent d’E2.3. Le M10 reste suspendu.

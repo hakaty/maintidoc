@@ -70,7 +70,7 @@ def _warm_up_llm(settings: Settings) -> bool:
     loading the model into VRAM -- best-effort, a failure here must not
     block the app (the real question will surface the error normally)."""
     with contextlib.suppress(Exception):  # best-effort warm-up, never fatal
-        get_llm(settings).invoke("Bonjour")
+        get_llm(settings, num_predict=1, num_ctx=settings.rag_num_ctx).invoke("Bonjour")
     return True
 
 

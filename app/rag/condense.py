@@ -37,7 +37,9 @@ def condense_question(
         recent = history[-MAX_HISTORY_TURNS:]
         history_text = "\n".join(f"Q: {q}\nR: {a}" for q, a in recent)
         prompt = template.format(history=history_text, question=question)
-        llm = get_llm(settings, temperature=0.0, num_predict=NUM_PREDICT)
+        llm = get_llm(
+            settings, temperature=0.0, num_predict=NUM_PREDICT, num_ctx=settings.rag_num_ctx,
+        )
         response = llm.invoke(prompt)
         text = str(response.content).strip().strip('"')
     except Exception as exc:  # noqa: BLE001 -- best-effort, never blocks retrieval

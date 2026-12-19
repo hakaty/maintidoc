@@ -3,6 +3,11 @@
 RAG multimodal agentique sur un document technique de maintenance
 (**Partie I** du projet intégrateur).
 
+Le M10 ajoute un corpus local distinct de 36 PDF synthétiques, une
+ingestion multidocument avec OCR, des filtres de recherche par métadonnées
+et des citations par version. Les commandes, le stockage isolé et les
+limites d’usage sont décrits dans le [guide du corpus M10](docs/CORPUS.md).
+
 Un unique PDF de maintenance (texte, images, tableaux) est analysé pour
 répondre à des questions techniques : extraction via LlamaIndex, embeddings
 texte open-source (BGE-M3) et image (MobileCLIP via open_clip) stockés dans
@@ -10,11 +15,56 @@ PostgreSQL + pgvector, génération par un LLM open-source (Qwen via Ollama,
 ou OpenRouter en repli), interface Streamlit, puis RAG agentique avec
 LangChain.
 
-Pas de serveur MCP, pas de tickets, pas de bot, pas de fine-tuning de
-reranker, pas de comptes utilisateurs dans cette partie du projet. Le
-système ne pilote aucune machine et ne fournit aucun diagnostic garanti.
+L’étape E2.2 ajoute un client MCP de consultation et un graphe LangGraph
+pour associer les observations d’une image, les sources documentaires et
+l’historique de maintenance. La création de tickets relève d’E2.3.
 
-![Interface Streamlit -- réponse avec citation](docs/design/screenshots/1-assistant-app-answered-light.png)
+![Interface Streamlit sur le guide synthétique MDX-100](docs/screenshots/streamlit.png)
+
+## Vérification E2.2
+
+Sur le poste de référence, la question documentaire sourcée a pris **19,8 s**
+et le scénario combiné qui précise le passage à vérifier **41,6 s**. La
+demande générique sur l’alarme a rendu une demande de précision en **26,0 s**,
+avec deux interventions consultées. La suite complète a donné **480 tests
+réussis, zéro échec et un test ignoré**. Ruff a réussi. Voir le
+[rapport de clôture](docs/E2_2_REPORT.md) et les [commandes de démonstration](docs/DEMO.md#scénarios-e22).
+
+Les captures publiques utilisent des données pédagogiques. Les panneaux MCP
+présentent les résultats réels du serveur local. Le diagramme vient du
+graphe compilé.
+
+![Diagramme du graphe LangGraph](docs/screenshots/langgraph.png)
+
+<details>
+<summary>Recherche documentaire et recherche par image</summary>
+
+![Réponse Streamlit avec citations du guide synthétique](docs/screenshots/recherche-documentaire-citations.png)
+
+![Figures pédagogiques retrouvées avec MobileCLIP](docs/screenshots/recherche-visuelle.png)
+
+</details>
+
+<details>
+<summary>Outils MCP, historique et scénario combiné</summary>
+
+![Outils annoncés par le serveur MCP](docs/screenshots/mcp-outils.png)
+
+![Deux interventions de PUMP-001](docs/screenshots/mcp-historique.png)
+
+Le scénario synthétique a réuni le panneau, l’analyse visuelle, une citation
+à la page 9 et l’historique en **26,4 s**.
+
+![Scénario combiné synthétique réussi](docs/screenshots/scenario-combine.png)
+
+</details>
+
+<details>
+<summary>Résultats des tests</summary>
+
+![Sortie réelle de la suite pytest](docs/screenshots/tests.png)
+
+</details>
 
 ## Avancement
 
@@ -28,6 +78,17 @@ système ne pilote aucune machine et ne fournit aucun diagnostic garanti.
 | 6  | Interface Streamlit                         | ✅ |
 | 7  | RAG agentique LangChain                     | ✅ |
 | 8  | Conformité, note technique, démo, release   | ✅ |
+| 9  | Audit et planification                     | ✅ |
+| 10 | Corpus multidocument, OCR et métadonnées    | Suspendu, voir le [rapport technique M10](docs/M10_REPORT.md) |
+
+## Feuille de route officielle
+
+| Étape | Périmètre et progression |
+| --- | --- |
+| 1 | RAG multimodal. Partie I terminée. Travaux M10 suspendus. |
+| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · E2.3, approbation humaine. |
+| 3 | Fine-tuning. |
+| 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I
 
@@ -44,6 +105,9 @@ Voir [docs/setup.md](docs/setup.md). Le code est généré milestone par
 milestone (voir `prompts/`).
 
 ### Tests
+
+La suite complète utilise le groupe de dépendances `orchestration`, PostgreSQL
+et les données Tesseract du M10. Voir les guides [MCP](docs/MCP.md) et [corpus](docs/CORPUS.md).
 
 ```powershell
 python -m ruff check .

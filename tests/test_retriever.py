@@ -212,6 +212,18 @@ def test_expand_query_parses_json_list(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result == ["Reformulation un ?", "Reformulation deux ?"]
 
 
+def test_expand_query_keeps_the_generation_context(monkeypatch: pytest.MonkeyPatch) -> None:
+    settings = _settings().model_copy(update={"rag_num_ctx": 6144})
+
+    def get_llm(selected, *, temperature, num_predict, num_ctx):
+        assert selected is settings
+        assert num_ctx == settings.rag_num_ctx
+        return _FakeRewriteLLM('["Reformulation ?"]')
+
+    monkeypatch.setattr(retriever_module, "get_llm", get_llm)
+    assert retriever_module.expand_query("question", settings) == ["Reformulation ?"]
+
+
 def test_expand_query_falls_back_to_empty_on_malformed_json(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

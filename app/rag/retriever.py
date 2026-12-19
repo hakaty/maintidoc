@@ -189,7 +189,10 @@ def expand_query(question: str, settings: Settings) -> list[str]:
     try:
         template = QUERY_REWRITE_PROMPT_PATH.read_text(encoding="utf-8")
         prompt = template.format(question=question)
-        llm = get_llm(settings, temperature=0.0, num_predict=QUERY_REWRITE_NUM_PREDICT)
+        llm = get_llm(
+            settings, temperature=0.0, num_predict=QUERY_REWRITE_NUM_PREDICT,
+            num_ctx=settings.rag_num_ctx,
+        )
         response = llm.invoke(prompt)
         data = json.loads(str(response.content))
     except Exception:  # noqa: BLE001 -- expansion is best-effort, never blocks retrieval
@@ -356,7 +359,8 @@ def _get_cached_image_encoder(settings: Settings) -> ClipEncoder:
 
 
 def retrieve_by_image(
-    image_path: Path, k: int = 3, settings: Settings | None = None
+    image_path: Path, k: int = 3, settings: Settings | None = None, *,
+    pdf_sha256: str | None = None,
 ) -> list[RetrievedNode]:
     """CLIP image-to-image search, mapped back to the matching
     image_description nodes in the text index (for extra RAG context)."""
@@ -365,7 +369,11 @@ def retrieve_by_image(
     encoder = _get_cached_image_encoder(settings)
     vector = encoder.encode_images([image_path])[0].tolist()
 
-    vs_query = VectorStoreQuery(query_embedding=vector, similarity_top_k=k)
+    scope = [MetadataFilter(key="pdf_sha256", value=pdf_sha256)] if pdf_sha256 else []
+    vs_query = VectorStoreQuery(
+        query_embedding=vector, similarity_top_k=k,
+        filters=MetadataFilters(filters=scope) if scope else None,
+    )
     result = image_store.query(vs_query)
     image_nodes = result.nodes or []
     image_similarities = result.similarities or [0.0] * len(image_nodes)
@@ -384,6 +392,7 @@ def retrieve_by_image(
             filters=[
                 MetadataFilter(key="content_type", value="image_description"),
                 MetadataFilter(key="image_id", value=image_id),
+                *scope,
             ],
             condition=FilterCondition.AND,
         )
