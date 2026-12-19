@@ -33,7 +33,7 @@ flowchart TD
 - Pour l’historique et les tickets, un identifiant explicite est requis. Une photo ambiguë, deux identifiants, un équipement inexistant ou des preuves contradictoires entraînent une clarification.
 - Les données MCP sont validées et rendues dans des champs dédiés. Elles ne sont pas envoyées aux modèles. Une erreur serveur peut laisser la partie documentaire s’exécuter. Un refus d’accès à l’équipement termine la requête.
 - La récupération réutilise la recherche hybride et la recherche visuelle de la Partie I. Le filtre sur l’empreinte du manuel s’applique dans les requêtes texte et image. La branche combinée utilise les observations du VLM et la recherche hybride textuelle pour éviter un deuxième encodage de l’image. La branche image seule peut aussi utiliser MobileCLIP. La vérification associe les citations aux nœuds récupérés et demande au modèle de contrôler le soutien documentaire. Ce contrôle sémantique reste une aide.
-- Une demande de ticket s’arrête avec `approval_required` avant tout appel MCP. Le client ne permet que `get_equipment_history` et `get_open_tickets`, même si le serveur annonce aussi `create_ticket`.
+- Sur le parcours de consultation E2.2, une demande de ticket s’arrête avec `approval_required` et oriente vers `ticket draft`. Le client de consultation autorise les deux outils de lecture.
 
 ## Identité et accès
 
@@ -72,3 +72,11 @@ python -m ruff check .
 ```
 
 Pour la recherche locale, les poids BGE-M3 et MobileCLIP doivent déjà être disponibles dans le cache. Se reporter à la [démonstration](DEMO.md#scénarios-e22) et au [rapport E2.2](E2_2_REPORT.md) pour les résultats observés.
+
+## E2.3 — Validation humaine d’un ticket
+
+Le sous-workflow de création partage le point d’entrée CLI, l’identification explicite d’équipement, le client MCP et le mécanisme de budget du parcours de consultation. `prepare_ticket_draft` vérifie l’équipement au moyen d’une consultation MCP puis persiste le brouillon. Le nœud pur `human_review` appelle `interrupt` et expose le contenu exact. Après décision locale, `Command(resume=…)` reprend le même `thread_id`. `confirm_ticket` termine après un refus ou demande une création au serveur après une approbation vérifiée. [Interruptions LangGraph](https://docs.langchain.com/oss/python/langgraph/interrupts)
+
+Le checkpointer PostgreSQL officiel conserve les checkpoints dans le schéma de maintenance. Il utilise la sérialisation restreinte et des appels psycopg synchrones délégués à des threads pour conserver le transport MCP asynchrone sous Windows. La table `ticket_workflows` conserve l’identité, le contenu exact, la décision, l’échéance et le reçu de la création. Un verrou de session empêche deux reprises simultanées sur un même workflow. `replace` révoque l’ancienne approbation puis ouvre un nouveau workflow soumis à décision.
+
+Le brouillon réserve une consultation MCP. Deux tentatives d’écriture au maximum sont persistées pour permettre une reprise après une réponse perdue. Chaque phase automatique du graphe est plafonnée à 18 secondes, soit 54 secondes pour les trois phases d’un workflow. L’attente humaine se déroule après la fermeture du processus. Les commandes de consultation du brouillon sont séparées du graphe. La branche E2.3 effectue zéro appel modèle. [Rapport E2.3](E2_3_REPORT.md)

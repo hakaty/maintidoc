@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import os
+import sys
 from pathlib import Path
 
 from app.orchestration.contracts import UserContext
@@ -10,6 +11,11 @@ from app.orchestration.graph import run_request
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["ticket"]:
+        from app.orchestration.ticket_cli import main as ticket_main
+
+        ticket_main(sys.argv[2:])
+        return
     parser = argparse.ArgumentParser(description="Consultation documentaire et maintenance MCP.")
     parser.add_argument("question")
     parser.add_argument("--image", type=Path)

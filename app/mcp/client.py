@@ -1,4 +1,4 @@
-"""Read-only SDK client for the trusted local maintenance subprocess."""
+"""SDK client for the trusted local maintenance subprocess."""
 
 import asyncio
 import os
@@ -12,6 +12,7 @@ from mcp.client.stdio import stdio_client
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
 from app.mcp.config import MaintenanceSettings
+from app.mcp.ticket_contract import TicketContent
 from app.orchestration.budget import Budget, BudgetExceededError
 from mcp import ClientSession, StdioServerParameters
 
@@ -79,6 +80,24 @@ class MaintenanceResult(BaseModel):
     message: ShortText
 
 
+class CreatedTicket(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    ticket_id: Annotated[str, StringConstraints(pattern=r"^T-[0-9a-f]{30}$")]
+    equipment_id: Identifier
+    status: Literal["open"]
+    replayed: bool
+
+
+class CreationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["ok", "error"]
+    data: CreatedTicket | None
+    error: Literal[
+        "access_denied", "not_found", "invalid_parameters", "internal_error", "approval_required"
+    ] | None
+    message: ShortText
+
+
 def validate_result(result, tool: Tool, equipment_id: str) -> MaintenanceResult:
     try:
         payload = MaintenanceResult.model_validate(result.structuredContent)
@@ -101,9 +120,10 @@ def validate_result(result, tool: Tool, equipment_id: str) -> MaintenanceResult:
 
 
 class MaintenanceClient:
-    def __init__(self, session: ClientSession, budget: Budget) -> None:
+    def __init__(self, session: ClientSession, budget: Budget, *, allow_creation=False) -> None:
         self.session = session
         self.budget = budget
+        self.allow_creation = allow_creation
 
     async def read(self, tool: Tool, equipment_id: str) -> MaintenanceResult:
         if tool not in READ_TOOLS:
@@ -116,12 +136,34 @@ class MaintenanceClient:
         )
         return validate_result(result, tool, equipment_id)
 
+    async def create(self, content: TicketContent, token: str) -> CreationResult:
+        if not self.allow_creation:
+            raise ProtocolError("Création exclue du client de consultation.")
+        self.budget.reserve("mcp")
+        result = await self.session.call_tool(
+            "create_ticket", {**content.model_dump(), "approval_token": token},
+            read_timeout_seconds=timedelta(seconds=min(8.0, self.budget.remaining())),
+        )
+        try:
+            payload = CreationResult.model_validate(result.structuredContent)
+        except ValidationError:
+            raise ProtocolError("Réponse de création MCP invalide.") from None
+        if payload.status == "error":
+            if result.isError and payload.error and payload.data is None:
+                return payload
+        elif (not result.isError and payload.error is None and payload.data
+              and payload.data.equipment_id == content.equipment_id):
+            return payload
+        raise ProtocolError("Réponse de création MCP incohérente.")
+
 
 @asynccontextmanager
 async def open_maintenance(
     user_id: str,
     budget: Budget,
     settings: MaintenanceSettings | None = None,
+    *,
+    allow_creation: bool = False,
 ) -> AsyncIterator[MaintenanceClient]:
     if not user_id:
         raise ProtocolError("Identité locale requise.")
@@ -150,17 +192,22 @@ async def open_maintenance(
                     await session.initialize()
                     listed = await session.list_tools()
                     available = {tool.name: tool for tool in listed.tools}
-                    if listed.nextCursor or not available.keys() >= READ_TOOLS:
+                    expected = {name: {"equipment_id"} for name in READ_TOOLS}
+                    if allow_creation:
+                        expected["create_ticket"] = {
+                            "equipment_id", "title", "description", "approval_token"
+                        }
+                    if listed.nextCursor or not available.keys() >= expected.keys():
                         raise ProtocolError("Outils MCP de consultation introuvables.")
                     if any(
-                        available[name].inputSchema.get("required") != ["equipment_id"]
+                        set(available[name].inputSchema.get("required", [])) != fields
                         or set(available[name].inputSchema.get("properties", {}))
-                        != {"equipment_id"}
+                        != fields
                         or not available[name].outputSchema
-                        for name in READ_TOOLS
+                        for name, fields in expected.items()
                     ):
                         raise ProtocolError("Contrat d’outil MCP inattendu.")
-                yield MaintenanceClient(session, budget)
+                yield MaintenanceClient(session, budget, allow_creation=allow_creation)
         except (BudgetExceededError, TimeoutError, ProtocolError):
             raise
         except Exception:

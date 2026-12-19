@@ -10,7 +10,13 @@ from mcp.server.stdio import stdio_server
 from pydantic import AnyUrl, BaseModel, ConfigDict, StringConstraints, ValidationError
 
 from app.mcp.config import MaintenanceSettings
-from app.mcp.repository import AccessDeniedError, EquipmentNotFoundError, MaintenanceRepository
+from app.mcp.repository import (
+    AccessDeniedError,
+    ApprovalRequiredError,
+    EquipmentNotFoundError,
+    MaintenanceRepository,
+)
+from app.mcp.ticket_contract import TicketContent
 from mcp import types
 from mcp.server import Server
 
@@ -24,11 +30,7 @@ class EquipmentInput(BaseModel):
     equipment_id: Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9-]{2,31}$")]
 
 
-class CreateTicketInput(EquipmentInput):
-    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-    description: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)
-    ]
+class CreateTicketInput(TicketContent):
     approval_token: Annotated[str, StringConstraints(max_length=2048)]
 
 
@@ -72,16 +74,20 @@ def handle(
     except ValidationError:
         return failure("invalid_parameters")
     try:
+        if isinstance(request, CreateTicketInput):
+            content = TicketContent.model_validate(request.model_dump(exclude={"approval_token"}))
+            data = repository.create_ticket(user_id, content, request.approval_token)
+            return Response(status="ok", data=data, message="Ticket de maintenance confirmé.")
         data = repository.inspect(user_id, request.equipment_id, name)
     except AccessDeniedError:
         return failure("access_denied")
     except EquipmentNotFoundError:
         return failure("not_found")
-    except psycopg.Error:
-        logger.warning("Échec de lecture PostgreSQL pour un outil MCP de maintenance.")
-        return failure("internal_error")
-    if name == "create_ticket":
+    except ApprovalRequiredError:
         return failure("approval_required")
+    except psycopg.Error:
+        logger.warning("Échec PostgreSQL pour un outil MCP de maintenance.")
+        return failure("internal_error")
     return Response(status="ok", data=data, message="Données pédagogiques de maintenance.")
 
 

@@ -185,3 +185,23 @@ déjà disponibles.
 Le [résultat capturé](screenshots/scenario-combine.png) cite la page 9 du guide
 synthétique et réunit les observations visuelles et deux interventions, en
 26,422 secondes.
+
+## Scénarios E2.3
+
+Utiliser un schéma pédagogique isolé et exécuter les commandes depuis la racine.
+
+```powershell
+python -m pip install -e '.[orchestration]'
+docker compose up -d --wait db
+$env:MCP_MAINTENANCE_SCHEMA = 'maintidoc_maintenance_e23demo'
+$env:MAINTIDOC_MCP_USER_ID = 'demo_pompes'
+python -m app.mcp.seed
+python -m app.orchestration ticket init
+$brouillon = python -m app.orchestration ticket draft --equipment PUMP-001 --title 'Vérifier le panneau pédagogique' --observation 'Un voyant orange est visible sur la maquette fictive.' | ConvertFrom-Json
+$brouillon | ConvertTo-Json -Depth 8
+python -m app.orchestration ticket decide $brouillon.workflow_id
+```
+
+Saisir `refuser` pour observer la fin du workflow sans création. Créer un autre brouillon et saisir `approuver` pour observer la confirmation du serveur et son identifiant de ticket. Les commandes `show` et `resume` prennent l’identifiant stable du workflow. `show` affiche la version persistée. `resume` récupère une décision enregistrée après une interruption de transport et conserve l’identifiant lors d’une reprise réussie. `replace <workflow_id>` reprend les options du brouillon et révoque l’ancien avant de préparer le nouveau.
+
+Le lanceur affiche exactement le titre et la description à approuver. La démonstration et les captures utilisent uniquement les équipements pédagogiques. La couverture du rejeu concurrent et de la perte de réponse se reproduit avec `python -m pytest -q tests/test_e23_tickets.py`. [Rapport E2.3](E2_3_REPORT.md)

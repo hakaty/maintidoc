@@ -122,3 +122,13 @@ Voir le [guide MCP](MCP.md). L’intégration du client à l’agent reste rése
 | §10 et §13. Validation et documentation | Suite intégrale de clôture avec 480 réussites, zéro échec et un test historique ignoré. La formulation générique avec image demande une précision en 26,000 s et conserve l’historique. Voir le [rapport E2.2](E2_2_REPORT.md). |
 
 L’approbation humaine, la reprise après interruption et l’écriture des tickets relèvent d’E2.3. Le M10 reste suspendu.
+
+## Complément E2.3 — Tickets et validation humaine
+
+| Exigence | Preuve E2.3 |
+| --- | --- |
+| Brouillon, interruption et reprise | Brouillon Pydantic, interruption LangGraph avant écriture et reprise par identifiant stable après redémarrage du lanceur. |
+| Autorisation et revue exacte | Identité du lanceur, contrôle d’équipement, comparaison exacte du titre et de la description, échéance de dix minutes et révocation lors d’un remplacement. |
+| Action sensible via MCP | Refus sans écriture. Création confirmée dans un schéma pédagogique via une session MCP stdio réelle. |
+| Idempotence et budgets | Verrou transactionnel PostgreSQL, ticket unique par workflow, tests d’appels concurrents et de réponse perdue. Une lecture et deux tentatives d’écriture au maximum, zéro appel modèle. |
+| Reproductibilité et preuves | [Démonstration](DEMO.md#scénarios-e23), [rapport E2.3](E2_3_REPORT.md) et captures synthétiques dans le README. |

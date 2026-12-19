@@ -1,4 +1,4 @@
-# Serveur MCP de maintenance — E2.1
+# Serveur MCP de maintenance — E2.1 à E2.3
 
 Le serveur autonome utilise PostgreSQL 16 et le [SDK Python officiel MCP 1.30.0](https://pypi.org/project/mcp/1.30.0/). Le groupe de dépendances `maintenance` est facultatif pour la Partie I. La résolution avec Python 3.11 conserve les versions de Pydantic et HTTPX du projet.
 
@@ -18,11 +18,11 @@ Un client MCP lance normalement la dernière commande en sous-processus, depuis 
 
 Le lanceur local de confiance fixe `MAINTIDOC_MCP_USER_ID` dans l’environnement du sous-processus. L’identité n’est pas lue dans les arguments des outils et l’absence d’identité entraîne un refus. Dans ce mode, la responsabilité d’associer l’identité au bon utilisateur appartient à l’opérateur qui contrôle le processus et ses accès système. Toute personne pouvant configurer son propre lanceur et accéder à la base peut choisir l’identité de démonstration. Ce mode est réservé à une instance locale isolée et aux données fictives.
 
-Les jointures entre utilisateurs, groupes et équipements sont vérifiées pour chaque opération. Les consultations utilisent une transaction en lecture seule et des requêtes paramétrées. Les descriptions restent des données JSON, y compris la phrase d’injection factice du jeu de test. La préparation du contrat de création ne donne aucun accès en écriture. Les jetons arbitraires et vides sont refusés. La validation humaine sera traitée en E2.3.
+Les jointures entre utilisateurs, groupes et équipements sont vérifiées pour chaque opération. Les consultations utilisent une transaction en lecture seule et des requêtes paramétrées. Les descriptions restent des données JSON, y compris la phrase d’injection factice du jeu de test. En E2.3, le serveur accepte une création uniquement après vérification d’une approbation locale liée au contenu exact. Les jetons arbitraires et vides sont refusés.
 
 ## Schéma et données
 
-Le script applique la migration 001 dans une transaction et mémorise sa version. Il initialise des enregistrements idempotents sans toucher aux tables vectorielles. Les clés étrangères relient `interventions` et `tickets` à `equipment` et aux utilisateurs fictifs. Les tables `memberships` et `equipment_grants` relient les deux groupes et les équipements.
+Le script applique les migrations versionnées dans une transaction. La migration 001 définit les données de maintenance. La 002 ajoute `ticket_workflows` et la 003 ajoute la date de révocation. Les clés étrangères relient les interventions et tickets aux équipements et utilisateurs. Les tables vectorielles restent dans leurs schémas respectifs.
 
 | Jeu synthétique | Nombre |
 | --- | ---: |
@@ -71,4 +71,10 @@ async def main():
 asyncio.run(main())
 ```
 
-`python -m pytest -q tests/test_maintenance_mcp.py` reproduit ces appels avec le véritable client SDK, PostgreSQL et un schéma de test unique. Les enregistrements synthétiques de test sont conservés dans ce schéma pour respecter la consigne de préservation des données. Le [graphe E2.2](LANGGRAPH.md) utilise le client officiel en lecture seule et vérifie le contrat à la découverte. La suite complète conserve également les prérequis OCR du M10.
+`python -m pytest -q tests/test_maintenance_mcp.py` reproduit ces appels avec le véritable client SDK, PostgreSQL et un schéma de test unique. Le [graphe E2.2](LANGGRAPH.md) conserve son client de consultation et vérifie le contrat à la découverte. La suite complète conserve également les prérequis OCR du M10.
+
+## Création approuvée et idempotence
+
+L’appel conserve les quatre champs `equipment_id`, `title`, `description` et `approval_token`. Après décision humaine, le lanceur obtient un jeton opaque aléatoire lié à un workflow. Seule son empreinte est enregistrée. Le serveur vérifie de nouveau l’identité et les droits, compare les trois champs à la chaîne près et vérifie l’échéance PostgreSQL de dix minutes. La CLI et les checkpoints ne présentent jamais le jeton.
+
+PostgreSQL verrouille la ligne du workflow pendant l’écriture. Le ticket et son identifiant de retour sont enregistrés dans la même transaction. Le premier appel retourne `replayed=false`. Un appel répété ou concurrent retourne le même identifiant avec `replayed=true`. L’identifiant du workflow constitue la clé d’idempotence côté serveur. Le jeton permet de retrouver la ligne sans modifier la signature MCP. Les tests de création utilisent une base PostgreSQL isolée. [Rapport E2.3](E2_3_REPORT.md)

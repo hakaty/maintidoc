@@ -58,6 +58,8 @@ dist/
 *.zip
 *.sql
 !app/mcp/schema_v001.sql
+!app/mcp/schema_v002.sql
+!app/mcp/schema_v003.sql
 !app/mcp/demo_data.sql
 *.dump
 

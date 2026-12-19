@@ -32,6 +32,10 @@ DOC = re.compile(
 )
 
 
+def equipment_candidates(text: str) -> set[str]:
+    return {match.upper() for match in EQUIPMENT_ID.findall(text)}
+
+
 def normalize(text: str) -> str:
     return "".join(
         character
@@ -219,7 +223,8 @@ def build_graph(budget: Budget, services: Services, mcp_factory: Callable = open
             return {
                 "status": "approval_required",
                 "answer_text": (
-                    "La création d’un ticket exige une validation humaine, prévue en E2.3."
+                    "La création d’un ticket exige une validation humaine. "
+                    "Utilisez la commande locale `ticket draft`."
                 ),
             }
         if state.get("intent") == "unsupported_request":
@@ -227,7 +232,7 @@ def build_graph(budget: Budget, services: Services, mcp_factory: Callable = open
                 "status": "unsupported",
                 "answer_text": "La demande dépasse le rôle documentaire.",
             }
-        candidates = {match.upper() for match in EQUIPMENT_ID.findall(state["question"])}
+        candidates = equipment_candidates(state["question"])
         if state.get("wants_history") or state.get("wants_tickets"):
             if len(candidates) > 1:
                 return clarify("Quel équipement unique souhaitez-vous consulter ?")

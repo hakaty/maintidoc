@@ -8,7 +8,11 @@ from psycopg import sql
 from app.mcp.config import MaintenanceSettings
 
 HERE = Path(__file__).parent
-MIGRATIONS = (("001", HERE / "schema_v001.sql"),)
+MIGRATIONS = (
+    ("001", HERE / "schema_v001.sql"),
+    ("002", HERE / "schema_v002.sql"),
+    ("003", HERE / "schema_v003.sql"),
+)
 
 
 def initialize(settings: MaintenanceSettings) -> None:

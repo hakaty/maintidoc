@@ -17,7 +17,8 @@ LangChain.
 
 L’étape E2.2 ajoute un client MCP de consultation et un graphe LangGraph
 pour associer les observations d’une image, les sources documentaires et
-l’historique de maintenance. La création de tickets relève d’E2.3.
+l’historique de maintenance. E2.3 ajoute la validation humaine des tickets
+depuis le lanceur local.
 
 ## Vérification E2.2
 
@@ -59,6 +60,46 @@ Le scénario synthétique a réuni le panneau, l’analyse visuelle, une citatio
 
 ![Sortie réelle de la suite pytest](docs/screenshots/tests.png)
 
+## Vérification E2.3 — Tickets et validation humaine
+
+Le lanceur local prépare un brouillon et interrompt LangGraph avant toute
+création. Le workflow reprend après une décision explicite. Le serveur MCP
+vérifie l’identité, l’équipement et le contenu exact approuvé, puis enregistre
+au plus un ticket par workflow. Les [commandes de démonstration](docs/DEMO.md#scénarios-e23)
+et le [rapport E2.3](docs/E2_3_REPORT.md) détaillent la persistance et les vérifications.
+
+### Brouillon en attente
+
+La demande et le contenu proposé sont affichés avant la décision.
+
+![Demande et brouillon de ticket en attente](docs/screenshots/e23-brouillon.png)
+
+### Refus et approbation
+
+Le refus laisse les six tickets de démonstration en place.
+
+![Refus humain sans création](docs/screenshots/e23-refus.png)
+
+Après approbation sur un autre brouillon, le serveur confirme la création et
+renvoie l’identifiant du ticket.
+
+![Approbation et confirmation de la création MCP](docs/screenshots/e23-approbation.png)
+
+### Appel répété
+
+Les deux réponses MCP portent le même identifiant. Le second appel indique
+que le ticket existait déjà.
+
+![Deux appels MCP retournent le même ticket](docs/screenshots/e23-idempotence.png)
+
+### Résultats des tests E2.3
+
+La suite complète a donné **489 réussites, zéro échec et un test ignoré**.
+Ruff et `git diff --check` ont réussi. Le test d’export reste ignoré car
+`pg_dump` est absent du PATH Windows.
+
+![Sortie réelle de la suite pytest E2.3](docs/screenshots/e23-tests.png)
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -79,7 +120,7 @@ Le scénario synthétique a réuni le panneau, l’analyse visuelle, une citatio
 | Étape | Périmètre et progression |
 | --- | --- |
 | 1 | RAG multimodal. Partie I terminée. Travaux M10 suspendus. |
-| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · E2.3, approbation humaine. |
+| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md). |
 | 3 | Fine-tuning. |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
