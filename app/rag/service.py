@@ -114,6 +114,9 @@ class Citation(BaseModel):
     # whole-table chunk or one specific table_row chunk.
     full_text: str = ""
     table_id: str | None = None
+    document_id: str | None = None
+    document_version: str | None = None
+    element_id: str | None = None
 
 
 class RAGAnswer(BaseModel):

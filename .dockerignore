@@ -29,6 +29,8 @@ data/pdf/*
 data/media/*
 !data/media/.gitkeep
 data/processed/
+data/corpus/pdf/
+data/corpus/runtime/
 
 models/
 

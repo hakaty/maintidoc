@@ -62,6 +62,7 @@ def _run_pg_dump(conn: _DbConn, dump_path: Path) -> None:
                 "-p", str(conn.port),
                 "-U", conn.user,
                 "-d", conn.database,
+                "--exclude-schema=maintidoc_corpus*",
             ],
             stdout=fh,
             env=env,

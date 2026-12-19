@@ -49,6 +49,12 @@ class RetrievedNode:
     image_path: str | None
     safety_relevant: bool | None
     table_id: str | None = None
+    document_id: str | None = None
+    document_version: str | None = None
+    element_id: str | None = None
+    equipment_type: str | None = None
+    equipment_id: str | None = None
+    text_origin: str | None = None
 
 
 @dataclass
@@ -88,6 +94,12 @@ def _to_retrieved_node(node: BaseNode, score: float) -> RetrievedNode:
         image_path=_to_posix_path(meta.get("image_path")),
         safety_relevant=meta.get("safety_relevant"),
         table_id=meta.get("table_id"),
+        document_id=meta.get("document_id"),
+        document_version=meta.get("document_version"),
+        element_id=meta.get("element_id"),
+        equipment_type=meta.get("equipment_type"),
+        equipment_id=meta.get("equipment_id"),
+        text_origin=meta.get("text_origin"),
     )
 
 
@@ -122,13 +134,14 @@ def _cap_table_rows_per_page(
     answer a question about that row) while freeing slots for other
     content types, without changing any score."""
     kept: list[RetrievedNode] = []
-    rows_kept_for_page: dict[int | None, int] = {}
+    rows_kept_for_page: dict[tuple[str | None, str | None, int | None], int] = {}
     for node in nodes:
         if node.content_type == "table_row":
-            count = rows_kept_for_page.get(node.page, 0)
+            key = (node.document_id, node.document_version, node.page)
+            count = rows_kept_for_page.get(key, 0)
             if count >= max_per_page:
                 continue
-            rows_kept_for_page[node.page] = count + 1
+            rows_kept_for_page[key] = count + 1
         kept.append(node)
     return kept
 
@@ -214,11 +227,12 @@ def _query_text_store(
     settings: Settings,
     content_type: str | list[str] | None = None,
     pdf_sha256: str | None = None,
+    metadata_filters: MetadataFilters | None = None,
 ) -> tuple[list[BaseNode], list[float]]:
     embedder = get_query_embedder(settings)
     query_embedding = embedder.embed_query(query_text).tolist()
     query_mode = VectorStoreQueryMode.HYBRID if mode == "hybrid" else VectorStoreQueryMode.DEFAULT
-    filters = []
+    filters = [metadata_filters] if metadata_filters is not None else []
     if pdf_sha256:
         filters.append(MetadataFilter(key="pdf_sha256", value=pdf_sha256))
     if isinstance(content_type, list):
@@ -253,6 +267,9 @@ def retrieve(
     settings: Settings | None = None,
     content_type: str | list[str] | None = None,
     pdf_sha256: str | None = None,
+    *,
+    query_store=None,
+    metadata_filters: MetadataFilters | None = None,
 ) -> RetrievalResult:
     """French semantic search over the text index (text/table/image_description).
 
@@ -268,7 +285,7 @@ def retrieve(
     """
     settings = settings or get_settings()
     k = k or settings.rag_k
-    store = get_text_store(settings)
+    store = query_store if query_store is not None else get_text_store(settings)
     # Fetch more raw candidates than the final budget keeps (M7.4b regression
     # fix, qa16): short table_row chunks sharing a generic domain word can
     # fill the first `k` raw hits with several rows from the SAME table,
@@ -284,7 +301,7 @@ def retrieve(
     fetch_k = min(max(k, settings.rag_max_nodes) * 4, 10)
 
     nodes0, sims0 = _query_text_store(
-        question, store, fetch_k, mode, settings, content_type, pdf_sha256
+        question, store, fetch_k, mode, settings, content_type, pdf_sha256, metadata_filters
     )
     best_score = max(sims0, default=0.0)
 
@@ -304,7 +321,7 @@ def retrieve(
         )
         for reform in reformulations:
             nodes_r, sims_r = _query_text_store(
-                reform, store, fetch_k, mode, settings, content_type, pdf_sha256
+                reform, store, fetch_k, mode, settings, content_type, pdf_sha256, metadata_filters
             )
             ranked_lists.append(nodes_r)
             for node, score in zip(nodes_r, sims_r, strict=True):

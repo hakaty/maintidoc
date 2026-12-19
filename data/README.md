@@ -1,8 +1,8 @@
-# data/ — contenu non versionné
+# data/ — sources et données locales
 
-Ce dossier contient des données générées ou spécifiques à une machine :
-rien ici n'est commité à l'exception de ce README et de
-`data/pdf/README.md` (voir `.gitignore`).
+Ce dossier contient les sources et le manifeste du corpus pédagogique,
+ainsi que les données locales générées ou propres à une machine.
+Les fichiers exclus sont indiqués dans le .gitignore.
 
 ## Le manuel PDF n'est pas dans le dépôt
 
@@ -37,3 +37,14 @@ le projet sans ce fichier précis :
 - `test_photos/` -- photos utilisées pour tester la recherche par image
   pendant le développement (gitignored, pas requis pour faire tourner
   l'app).
+## Corpus synthétique M10
+
+Les fichiers [content.json](corpus/content.json) et
+[manifest.json](corpus/manifest.json) décrivent le corpus pédagogique. La
+commande python -m scripts.generate_corpus rend les 36 PDF sous corpus/pdf/.
+Les index, médias et preuves d’exécution se trouvent sous corpus/runtime/,
+répertoire ignoré par Git. Le manuel Lowara de la Partie I est conservé
+dans pdf/document.pdf, hors du manifeste du M10.
+
+La [documentation du corpus](../docs/CORPUS.md) présente la provenance,
+la génération, le stockage, les commandes et les modalités de restauration.

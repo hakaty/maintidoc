@@ -19,6 +19,7 @@ from app.ingestion.extract_images import (
 )
 from app.ingestion.extract_vector_figures import DEFAULT_CLUSTER_MARGIN_PT, DEFAULT_MIN_AREA_PT2
 from app.ingestion.llamaindex_reader import MaintidocPDFReader, ReaderParams
+from app.ingestion.ocr import OCRSettings
 
 logger = logging.getLogger(__name__)
 
@@ -98,8 +99,13 @@ def run_extraction(
     media_dir: Path,
     params: ExtractionParams | None = None,
     force: bool = False,
+    *,
+    ocr: OCRSettings | None = None,
 ) -> ExtractionResult:
     params = params or ExtractionParams()
+    parameters = asdict(params)
+    if ocr is not None:
+        parameters["ocr"] = asdict(ocr)
 
     if not pdf_path.is_file():
         raise CorruptedPdfError(f"{pdf_path}: file not found")
@@ -115,9 +121,7 @@ def run_extraction(
 
     if not force and manifest_path.is_file():
         existing = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if existing.get("pdf_sha256") == pdf_sha256 and existing.get("parameters") == asdict(
-            params
-        ):
+        if existing.get("pdf_sha256") == pdf_sha256 and existing.get("parameters") == parameters:
             logger.info("unchanged: %s (sha256=%s)", pdf_path, pdf_sha256[:12])
             return ExtractionResult(processed_dir=processed_dir, manifest=existing, unchanged=True)
 
@@ -139,6 +143,7 @@ def run_extraction(
             vector_min_area=params.vector_min_area,
             vector_cluster_margin=params.vector_cluster_margin,
         ),
+        ocr=ocr,
     )
     nodes: list[BaseNode] = reader.load_data(pdf_path, pdf_sha256=pdf_sha256)
 
@@ -156,7 +161,7 @@ def run_extraction(
         "pdf_sha256": pdf_sha256,
         "total_pages": total_pages,
         "extraction_date": datetime.now(UTC).isoformat(),
-        "parameters": asdict(params),
+        "parameters": parameters,
         "counts": {
             "text_chunks": reader.last_text_chunk_count,
             "tables": reader.last_table_count,
@@ -171,6 +176,8 @@ def run_extraction(
         "repeated_lines_removed": sorted(reader.last_repeated_lines.values()),
         "library_versions": _library_versions(),
     }
+    if ocr is not None:
+        manifest["ocr_pages"] = reader.last_ocr_pages
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
     return ExtractionResult(processed_dir=processed_dir, manifest=manifest, unchanged=False)

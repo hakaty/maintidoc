@@ -39,6 +39,7 @@ from app.ingestion.extract_images import (
     DEFAULT_ICON_MAX_PX,
     DEFAULT_LOGO_PAGE_RATIO,
     DEFAULT_MIN_IMAGE_PX,
+    ExtractedImage,
     SkippedImage,
     extract_images,
     image_to_node,
@@ -50,6 +51,7 @@ from app.ingestion.extract_vector_figures import (
     DEFAULT_MIN_AREA_PT2,
     extract_vector_figures,
 )
+from app.ingestion.ocr import OCRSettings, read_scanned_pages
 from app.ingestion.repeated_lines import detect_repeated_lines, remove_repeated_lines
 
 
@@ -75,11 +77,15 @@ class MaintidocPDFReader(BaseReader):
     artificial return type on a standard LlamaIndex interface.
     """
 
-    def __init__(self, media_dir: Path, params: ReaderParams | None = None) -> None:
+    def __init__(
+        self, media_dir: Path, params: ReaderParams | None = None, ocr: OCRSettings | None = None
+    ) -> None:
         self.media_dir = media_dir
         self.params = params or ReaderParams()
+        self.ocr = ocr
         self.last_skipped_images: list[SkippedImage] = []
         self.last_scanned_pages: list[int] = []
+        self.last_ocr_pages: list[int] = []
         self.last_repeated_lines: dict[int, str] = {}
         self.last_text_chunk_count = 0
         self.last_table_count = 0
@@ -103,7 +109,16 @@ class MaintidocPDFReader(BaseReader):
         # not tables, runs first despite find_tables() being the costlier
         # call -- either order warms the shared bbox cache the same way).
         documents = extract_text(pdf_path, pdf_sha256)
-        repeated_lines = detect_repeated_lines(documents)
+        ocr_pages: dict[int, int] = {}
+        if self.ocr is not None:
+            documents, ocr_pages = read_scanned_pages(pdf_path, documents, self.ocr)
+            native_documents = [doc for doc in documents if not doc.metadata.get("scanned")]
+            repeated_lines = (
+                detect_repeated_lines(native_documents, min_page_ratio=0.75)
+                if len(native_documents) > 1 else {}
+            )
+        else:
+            repeated_lines = detect_repeated_lines(documents)
         repeated_patterns = frozenset(repeated_lines)
         cleaned_documents = remove_repeated_lines(documents, repeated_lines)
 
@@ -137,6 +152,8 @@ class MaintidocPDFReader(BaseReader):
             repeated_patterns=repeated_patterns,
         )
         all_images = images + vector_figures
+        if ocr_pages:
+            all_images.extend(self._preserve_scan_images(pdf_path, pdf_sha256, ocr_pages, images))
 
         image_ids_by_page: dict[int, list[str]] = {}
         for image in all_images:
@@ -155,6 +172,16 @@ class MaintidocPDFReader(BaseReader):
             chunk_size=params.chunk_size,
             chunk_overlap=params.chunk_overlap,
         )
+        if ocr_pages:
+            ocr_metadata = {
+                doc.metadata["page"]: {
+                    name: doc.metadata[name]
+                    for name in ("text_origin", "ocr_engine", "ocr_language", "ocr_dpi")
+                }
+                for doc in documents if doc.metadata.get("text_origin") == "ocr"
+            }
+            for chunk in chunks:
+                chunk.metadata.update(ocr_metadata.get(chunk.metadata["page"], {}))
 
         nodes: list[BaseNode] = list(chunks)
         nodes.extend(table_to_node(table, pdf_sha256, str(pdf_path)) for table in tables)
@@ -170,6 +197,7 @@ class MaintidocPDFReader(BaseReader):
         self.last_scanned_pages = sorted(
             document.metadata["page"] for document in documents if document.metadata["scanned"]
         )
+        self.last_ocr_pages = sorted(ocr_pages)
         self.last_repeated_lines = repeated_lines
         self.last_text_chunk_count = len(chunks)
         self.last_table_count = len(tables)
@@ -178,3 +206,36 @@ class MaintidocPDFReader(BaseReader):
         self.last_images_by_kind = images_by_kind
 
         return nodes
+
+    def _preserve_scan_images(
+        self,
+        pdf_path: Path,
+        pdf_sha256: str,
+        ocr_pages: dict[int, int],
+        images: list[ExtractedImage],
+    ) -> list[ExtractedImage]:
+        from app.ingestion.pipeline import _sha256_file
+
+        additional = []
+        self.media_dir.mkdir(parents=True, exist_ok=True)
+        with pymupdf.open(pdf_path) as document:
+            for page_number, dpi in ocr_pages.items():
+                page = document[page_number - 1]
+                full_page_exists = any(
+                    (image.page == page_number or page_number in image.other_pages)
+                    and (pymupdf.Rect(image.bbox) & page.rect).get_area()
+                    >= 0.85 * page.rect.get_area()
+                    for image in images
+                )
+                if full_page_exists:
+                    continue
+                image_id = f"{pdf_sha256[:8]}_p{page_number}_scan"
+                image_path = self.media_dir / f"{image_id}.png"
+                pixmap = page.get_pixmap(dpi=dpi, alpha=False)
+                pixmap.save(image_path)
+                additional.append(ExtractedImage(
+                    image_id=image_id, page=page_number, image_path=image_path,
+                    width=pixmap.width, height=pixmap.height, sha256=_sha256_file(image_path),
+                    bbox=tuple(page.rect), caption="Page numérisée", source="scan_render",
+                ))
+        return additional

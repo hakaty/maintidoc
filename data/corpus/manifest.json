@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "document_id": "pumps_manual_azur40",
+      "document_version": "v1",
+      "title": "Prise en main d’Azur 40",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "manual",
+      "source_file": "pdf/pumps_manual_azur40/v1.pdf",
+      "sha256": "27ad729b8e9909c5830b21aab7a6d2c77429172183bd75be47695b27318b5769",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_manual_azur40",
+      "document_version": "v2",
+      "title": "Prise en main d’Azur 40, écran révisé",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "manual",
+      "source_file": "pdf/pumps_manual_azur40/v2.pdf",
+      "sha256": "325ffbecaf56c888f5364039f2c55b15306b9098d0faaf64d0cdfbf7f2317004",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_manual_azur42",
+      "document_version": "v1",
+      "title": "Livret de simulation Azur 42",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur42",
+      "document_type": "manual",
+      "source_file": "pdf/pumps_manual_azur42/v1.pdf",
+      "sha256": "901a6b53b26e2a302580024b2dc3e96479992993bcfaf7f6b43aa1fc4522047d",
+      "access_groups": [
+        "compressor_team",
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_procedure_azur40",
+      "document_version": "v1",
+      "title": "Relevé à blanc du banc Azur 40",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "procedure",
+      "source_file": "pdf/pumps_procedure_azur40/v1.pdf",
+      "sha256": "9aa6dc4b609db78371ad474e490a5821ab40f5bcf49f6b842e30076c8120834f",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_procedure_azur42",
+      "document_version": "v1",
+      "title": "Revue des étiquettes Azur 42",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur42",
+      "document_type": "procedure",
+      "source_file": "pdf/pumps_procedure_azur42/v1.pdf",
+      "sha256": "8a73bc0ff0f650186aea94641729e4eebd3d58a50750a332b1f060e0e680692e",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_procedure_brume90",
+      "document_version": "v1",
+      "title": "Contrôle documentaire Brume 90",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "brume90",
+      "document_type": "procedure",
+      "source_file": "pdf/pumps_procedure_brume90/v1.pdf",
+      "sha256": "a28cbb8b2a383ed62ab3d9e1b0341242bfd0a273f6ecbfd98c24d93ae676b19c",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_troubleshooting_azur40",
+      "document_version": "v1",
+      "title": "Carnet des ambiguïtés Azur 40",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "troubleshooting",
+      "source_file": "pdf/pumps_troubleshooting_azur40/v1.pdf",
+      "sha256": "773d1974a18ac25cf34768364d65be5c5737ec3d8c8bfb1175cf12b6ea63e974",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_troubleshooting_azur42",
+      "document_version": "v1",
+      "title": "Atlas d’alarmes Azur 42",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur42",
+      "document_type": "troubleshooting",
+      "source_file": "pdf/pumps_troubleshooting_azur42/v1.pdf",
+      "sha256": "55487805f7222dd7ba5b149352e2712ac9cd87e2407f76dd2a243a336a13cb1f",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_troubleshooting_brume90",
+      "document_version": "v1",
+      "title": "Écarts de lecture Brume 90",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "brume90",
+      "document_type": "troubleshooting",
+      "source_file": "pdf/pumps_troubleshooting_brume90/v1.pdf",
+      "sha256": "b5f788614e3116df6904d8bfb83ffabdb93872c57f0747aca632c9bcae84f756",
+      "access_groups": [
+        "compressor_team",
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_datasheet_azur40",
+      "document_version": "v1",
+      "title": "Carte de caractéristiques Azur 40",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "datasheet",
+      "source_file": "pdf/pumps_datasheet_azur40/v1.pdf",
+      "sha256": "18612e339741bb32e981f160d5b04b160e0975efbabbd1dfd77aac1354ebe001",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_datasheet_azur42",
+      "document_version": "v1",
+      "title": "Carte de caractéristiques Azur 42",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur42",
+      "document_type": "datasheet",
+      "source_file": "pdf/pumps_datasheet_azur42/v1.pdf",
+      "sha256": "6616c3b4af95b73d405295f24758efd2032e1609627db756672d188b83e9bd62",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_datasheet_brume90",
+      "document_version": "v1",
+      "title": "Gabarit de données Brume 90",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "brume90",
+      "document_type": "datasheet",
+      "source_file": "pdf/pumps_datasheet_brume90/v1.pdf",
+      "sha256": "4121f2cfc1cc95fbe1d9a9ec7243510642a48619432c1ad64a12877a56c3c4c1",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_diagram_azur40",
+      "document_version": "v1",
+      "title": "Planche du circuit bleu Azur 40",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "diagram",
+      "source_file": "pdf/pumps_diagram_azur40/v1.pdf",
+      "sha256": "e197d181a7260073c51f037c48e80999054cf4f97ad01273c52768039a155a7d",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_diagram_azur42",
+      "document_version": "v1",
+      "title": "Planche du double triangle Azur 42",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur42",
+      "document_type": "diagram",
+      "source_file": "pdf/pumps_diagram_azur42/v1.pdf",
+      "sha256": "9ff6eb7085d8df052f472a1e5af6a1ef0f4fc516fff007fe06dbb4eab0bb43e6",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_diagram_brume90",
+      "document_version": "v1",
+      "title": "Coupe annotée Brume 90",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "brume90",
+      "document_type": "diagram",
+      "source_file": "pdf/pumps_diagram_brume90/v1.pdf",
+      "sha256": "23078a233577017931452b6befb6c52d9a3422ec483ea00303b3e731f5e3312b",
+      "access_groups": [
+        "compressor_team",
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_report_azur40",
+      "document_version": "v1",
+      "title": "Journal du groupe Alizé",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur40",
+      "document_type": "report",
+      "source_file": "pdf/pumps_report_azur40/v1.pdf",
+      "sha256": "f89aeb1798538747bd7d4e894fae50bc091d29f700aa833b10425549c8980edc",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_report_azur42",
+      "document_version": "v1",
+      "title": "Compte rendu du groupe Corail",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "azur42",
+      "document_type": "report",
+      "source_file": "pdf/pumps_report_azur42/v1.pdf",
+      "sha256": "5de7d26cfebf3e17232b2be6e9ae4d3e5c3694b71f083fcc41bbe8dbe0e603a8",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "pumps_report_brume90",
+      "document_version": "v1",
+      "title": "Fiche d’observation Brume 90",
+      "equipment_type": "centrifugal_pumps",
+      "equipment_id": "brume90",
+      "document_type": "report",
+      "source_file": "pdf/pumps_report_brume90/v1.pdf",
+      "sha256": "53ef48cc57501579fe3ee42893c1127c5386493297c83860479d56332aed0071",
+      "access_groups": [
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_manual_nectar41",
+      "document_version": "v1",
+      "title": "Livret du simulateur Nectar 41",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "manual",
+      "source_file": "pdf/compressors_manual_nectar41/v1.pdf",
+      "sha256": "12c516db225d27aea0505f3be25532a9a85af832e13d67fe2ac67ec3750be592",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_manual_nectar41",
+      "document_version": "v2",
+      "title": "Livret Nectar 41 avec panneau révisé",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "manual",
+      "source_file": "pdf/compressors_manual_nectar41/v2.pdf",
+      "sha256": "3a96541a350fceeb29f5b95c8e6dbb92bd519621a06e4ecc56ae106c6144612d",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_manual_nectar43",
+      "document_version": "v1",
+      "title": "Parcours guidé Nectar 43",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar43",
+      "document_type": "manual",
+      "source_file": "pdf/compressors_manual_nectar43/v1.pdf",
+      "sha256": "3615dfce15250376b52e6c29dae4f91404bbb10a42c1b2037ad1b3da1377ffee",
+      "access_groups": [
+        "compressor_team",
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_procedure_nectar41",
+      "document_version": "v1",
+      "title": "Classement des vues Nectar 41",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "procedure",
+      "source_file": "pdf/compressors_procedure_nectar41/v1.pdf",
+      "sha256": "fd680831158d03150fa11e89c4774759208c3ba34dcdc6da922278059f7565e1",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_procedure_nectar43",
+      "document_version": "v1",
+      "title": "Repérage des captures Nectar 43",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar43",
+      "document_type": "procedure",
+      "source_file": "pdf/compressors_procedure_nectar43/v1.pdf",
+      "sha256": "15ab4d66364e8ebebde19b96e81d6c3bd2a32ea46db9bfa62df304681e2c1101",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_procedure_silex70",
+      "document_version": "v1",
+      "title": "Lecture d’un relevé-école Silex 70",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "silex70",
+      "document_type": "procedure",
+      "source_file": "pdf/compressors_procedure_silex70/v1.pdf",
+      "sha256": "4c2d042c24a3e449365a3abd169c222d6ff26ca1514bc0623d128158c8c1c71a",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_troubleshooting_nectar41",
+      "document_version": "v1",
+      "title": "Tableau des voyants Nectar 41",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "troubleshooting",
+      "source_file": "pdf/compressors_troubleshooting_nectar41/v1.pdf",
+      "sha256": "9d9b3bc1c3b2fbeb18d4daadca21e99c4c1005fc008a24db88790de6ac2fb2a4",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_troubleshooting_nectar43",
+      "document_version": "v1",
+      "title": "Guide des légendes incertaines Nectar 43",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar43",
+      "document_type": "troubleshooting",
+      "source_file": "pdf/compressors_troubleshooting_nectar43/v1.pdf",
+      "sha256": "1481bb82e86b21bdd76c8adce94714289e034e552a751da81ab1d909ac37be7d",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_troubleshooting_silex70",
+      "document_version": "v1",
+      "title": "Carnet des zones d’ombre Silex 70",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "silex70",
+      "document_type": "troubleshooting",
+      "source_file": "pdf/compressors_troubleshooting_silex70/v1.pdf",
+      "sha256": "f5a5d96e0fa4029f35a20c793890894da0e7738352fe1e67544392d123f74bf4",
+      "access_groups": [
+        "compressor_team",
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_datasheet_nectar41",
+      "document_version": "v1",
+      "title": "Inventaire technique fictif Nectar 41",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "datasheet",
+      "source_file": "pdf/compressors_datasheet_nectar41/v1.pdf",
+      "sha256": "3e45e2d3083ace6c999b07b4ab42d6bd83e365ef9f2ac7b7ec23ccc94d27bafc",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_datasheet_nectar43",
+      "document_version": "v1",
+      "title": "Inventaire technique fictif Nectar 43",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar43",
+      "document_type": "datasheet",
+      "source_file": "pdf/compressors_datasheet_nectar43/v1.pdf",
+      "sha256": "2351c66c8905a0ea50e3c19f52865ac0b2e7ac871f8bfbdeba8863f8f20848c3",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_datasheet_silex70",
+      "document_version": "v1",
+      "title": "Feuillet de données Silex 70",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "silex70",
+      "document_type": "datasheet",
+      "source_file": "pdf/compressors_datasheet_silex70/v1.pdf",
+      "sha256": "67d1bb88c6754667043f53783fb9b8b489f8c54d04ade969b0c7b996e7a311ba",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_diagram_nectar41",
+      "document_version": "v1",
+      "title": "Schéma de la double spirale Nectar 41",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "diagram",
+      "source_file": "pdf/compressors_diagram_nectar41/v1.pdf",
+      "sha256": "dd3e892458b80dfd385e8c7a213782d113917afb481b7cbdf6059282d04da831",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_diagram_nectar43",
+      "document_version": "v1",
+      "title": "Schéma du losange Nectar 43",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar43",
+      "document_type": "diagram",
+      "source_file": "pdf/compressors_diagram_nectar43/v1.pdf",
+      "sha256": "b4f1e5a1cba50d9435e533a1bff08b25f985b8adf74c1c3588d43dd9dda226f8",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_diagram_silex70",
+      "document_version": "v1",
+      "title": "Planche quadrillée Silex 70",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "silex70",
+      "document_type": "diagram",
+      "source_file": "pdf/compressors_diagram_silex70/v1.pdf",
+      "sha256": "40375be00d6ce9e2b9bc03dafc7592019acf37efc4e897c9a919447fe24e8024",
+      "access_groups": [
+        "compressor_team",
+        "pump_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_report_nectar41",
+      "document_version": "v1",
+      "title": "Journal de séance Nectar 41",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar41",
+      "document_type": "report",
+      "source_file": "pdf/compressors_report_nectar41/v1.pdf",
+      "sha256": "d778984f4005a87fbc95aeb97440ad471a05752304417d883aab57fd4b38c5cc",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_report_nectar43",
+      "document_version": "v1",
+      "title": "Observation de classe Nectar 43",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "nectar43",
+      "document_type": "report",
+      "source_file": "pdf/compressors_report_nectar43/v1.pdf",
+      "sha256": "de54cb119e336d6db2cbe2a4d02971b33abb563a8af4156743c20a6ea4432b30",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    },
+    {
+      "document_id": "compressors_report_silex70",
+      "document_version": "v1",
+      "title": "Rapport d’image Silex 70",
+      "equipment_type": "industrial_compressors",
+      "equipment_id": "silex70",
+      "document_type": "report",
+      "source_file": "pdf/compressors_report_silex70/v1.pdf",
+      "sha256": "de64ce2d4bc6dc00caa568b8a8bc4e45a5735ca379644fe5e7387cd51a6a115e",
+      "access_groups": [
+        "compressor_team"
+      ],
+      "provenance": "MaintiDoc, création synthétique originale pour l'enseignement",
+      "synthetic": true
+    }
+  ]
+}

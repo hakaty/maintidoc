@@ -1,0 +1,58 @@
+[
+  {
+    "french": "roue bleue et trois flèches du circuit",
+    "english": "blue circular impeller and arrows",
+    "document_id": "pumps_diagram_azur40",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "deux triangles violets entourent une fenêtre",
+    "english": "two purple triangles around a window",
+    "document_id": "pumps_diagram_azur42",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "anneau vert et grille, coupe Brume",
+    "english": "green ring and grid on the Brume diagram",
+    "document_id": "pumps_diagram_brume90",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "double spirale orange et carré orange",
+    "english": "double orange spiral and orange square",
+    "document_id": "compressors_diagram_nectar41",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "losange doré et spirale simple",
+    "english": "golden diamond and a single spiral",
+    "document_id": "compressors_diagram_nectar43",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "grille grise et cadre biseauté",
+    "english": "grey grid and beveled frame",
+    "document_id": "compressors_diagram_silex70",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "bord ambre, étiquette et triangle",
+    "english": "amber label with a triangle",
+    "document_id": "pumps_procedure_azur42",
+    "document_version": "v1",
+    "page": 1
+  },
+  {
+    "french": "figure du débit école à deux lobes",
+    "english": "two-lobed impeller for demonstration flow",
+    "document_id": "pumps_datasheet_azur42",
+    "document_version": "v1",
+    "page": 1
+  }
+]
