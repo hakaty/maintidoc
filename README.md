@@ -100,6 +100,50 @@ Ruff et `git diff --check` ont réussi. Le test d’export reste ignoré car
 
 ![Sortie réelle de la suite pytest E2.3](docs/screenshots/e23-tests.png)
 
+## Vérification E2.4 — Maintenance dans Streamlit
+
+La page **Maintenance** relie Streamlit aux workflows LangGraph de consultation
+et de validation. Elle est accessible avec une identité de démonstration définie
+par le lanceur local. Voir le [guide de lancement](docs/DEMO.md#scénarios-e24-dans-streamlit)
+et le [rapport E2.4](docs/E2_4_REPORT.md).
+
+### Consultation
+
+![Question documentaire et référence affichées dans Streamlit](docs/screenshots/e24-document.png)
+
+La réponse indique la page 9 du guide synthétique MDX-100.
+
+![Photo pédagogique analysée et réponse avec référence](docs/screenshots/e24-visuel.png)
+
+Le workflow relève le code affiché sur la photo, cite la page 9 et affiche
+l’historique MCP de `PUMP-001` dans une section distincte.
+
+![Historique et tickets ouverts pour PUMP-001](docs/screenshots/e24-mcp.png)
+
+Deux interventions et un ticket ouvert sont affichés dans des sections dédiées.
+
+### Revue et décision
+
+![Brouillon de ticket exact après actualisation](docs/screenshots/e24-brouillon.png)
+
+Le même brouillon reste disponible après actualisation du navigateur.
+
+![Refus sans création dans Streamlit](docs/screenshots/e24-refus.png)
+
+Le schéma pédagogique comptait six tickets avant et après le refus.
+
+![Ticket confirmé dans Streamlit après approbation](docs/screenshots/e24-creation.png)
+
+L’approbation a fait passer le total à sept tickets. Le double clic et la
+reprise dans un second onglet ont conservé le même identifiant.
+
+### Vérification
+
+![Bilan réel de la suite pytest E2.4](docs/screenshots/e24-tests.png)
+
+La suite complète a donné **497 réussites, zéro échec et un test ignoré**.
+Le test d’export historique reste ignoré faute de `pg_dump` dans le PATH Windows.
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -120,7 +164,7 @@ Ruff et `git diff --check` ont réussi. Le test d’export reste ignoré car
 | Étape | Périmètre et progression |
 | --- | --- |
 | 1 | RAG multimodal. Partie I terminée. Travaux M10 suspendus. |
-| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md). |
+| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md). |
 | 3 | Fine-tuning. |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 

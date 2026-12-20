@@ -205,3 +205,21 @@ python -m app.orchestration ticket decide $brouillon.workflow_id
 Saisir `refuser` pour observer la fin du workflow sans création. Créer un autre brouillon et saisir `approuver` pour observer la confirmation du serveur et son identifiant de ticket. Les commandes `show` et `resume` prennent l’identifiant stable du workflow. `show` affiche la version persistée. `resume` récupère une décision enregistrée après une interruption de transport et conserve l’identifiant lors d’une reprise réussie. `replace <workflow_id>` reprend les options du brouillon et révoque l’ancien avant de préparer le nouveau.
 
 Le lanceur affiche exactement le titre et la description à approuver. La démonstration et les captures utilisent uniquement les équipements pédagogiques. La couverture du rejeu concurrent et de la perte de réponse se reproduit avec `python -m pytest -q tests/test_e23_tickets.py`. [Rapport E2.3](E2_3_REPORT.md)
+
+## Scénarios E2.4 dans Streamlit
+
+Depuis la racine du projet, préparer le schéma pédagogique isolé et démarrer Streamlit sur l’adresse de bouclage.
+
+```powershell
+python -m pip install -e '.[orchestration]'
+docker compose up -d --wait db
+$env:MCP_MAINTENANCE_SCHEMA = 'maintidoc_maintenance_e24demo'
+$env:MAINTIDOC_MCP_USER_ID = 'demo_pompes'
+python -m app.mcp.seed
+python -m app.orchestration ticket init
+python -m streamlit run ui/streamlit_app.py --server.address 127.0.0.1
+```
+
+Ouvrir **Maintenance**, puis **Consultation**. Sélectionner **Historique et tickets**, saisir `PUMP-001` et cliquer sur **Consulter**. Pour la question documentaire ou la photo, configurer au préalable un PDF pédagogique indexé avec `PDF_PATH`, `PGVECTOR_TEXT_TABLE` et `PGVECTOR_IMAGE_TABLE`, puis activer `MAINTIDOC_LOCAL_DOCUMENT_ACCESS=1` dans le lanceur et redémarrer Streamlit. Utiliser un modèle Ollama local déjà disponible.
+
+Dans **Validation des tickets**, saisir l’équipement, le titre et la description, puis cliquer sur **Créer le brouillon**. Vérifier le contenu affiché et choisir **Refuser** ou **Approuver**. Actualiser la page pour rouvrir le workflow courant, ou rouvrir son identifiant depuis le formulaire. Si une décision est enregistrée et sa réponse indisponible, utiliser **Reprendre la décision enregistrée**. Pour corriger un brouillon, utiliser **Modifier le brouillon**, puis confirmer le remplacement avant une nouvelle revue. [Rapport E2.4](E2_4_REPORT.md)

@@ -1,5 +1,6 @@
 """Typed input, evidence and output contracts for the local graph."""
 
+import os
 from pathlib import Path
 from typing import Literal, TypedDict
 
@@ -25,6 +26,13 @@ class UserContext(BaseModel):
     model_config = ConfigDict(frozen=True)
     user_id: str | None = None
     local_document_access: bool = False
+
+
+def local_user_context() -> UserContext:
+    return UserContext(
+        user_id=os.getenv("MAINTIDOC_MCP_USER_ID", "").strip() or None,
+        local_document_access=os.getenv("MAINTIDOC_LOCAL_DOCUMENT_ACCESS") == "1",
+    )
 
 
 class Citation(BaseModel):

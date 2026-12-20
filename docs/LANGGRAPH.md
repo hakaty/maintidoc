@@ -80,3 +80,9 @@ Le sous-workflow de création partage le point d’entrée CLI, l’identificati
 Le checkpointer PostgreSQL officiel conserve les checkpoints dans le schéma de maintenance. Il utilise la sérialisation restreinte et des appels psycopg synchrones délégués à des threads pour conserver le transport MCP asynchrone sous Windows. La table `ticket_workflows` conserve l’identité, le contenu exact, la décision, l’échéance et le reçu de la création. Un verrou de session empêche deux reprises simultanées sur un même workflow. `replace` révoque l’ancienne approbation puis ouvre un nouveau workflow soumis à décision.
 
 Le brouillon réserve une consultation MCP. Deux tentatives d’écriture au maximum sont persistées pour permettre une reprise après une réponse perdue. Chaque phase automatique du graphe est plafonnée à 18 secondes, soit 54 secondes pour les trois phases d’un workflow. L’attente humaine se déroule après la fermeture du processus. Les commandes de consultation du brouillon sont séparées du graphe. La branche E2.3 effectue zéro appel modèle. [Rapport E2.3](E2_3_REPORT.md)
+
+## E2.4 — Interface Streamlit de maintenance
+
+La page **Maintenance** appelle `run_request` pour le parcours de consultation et `TicketWorkflow` pour les décisions. La photographie est réencodée sans métadonnées EXIF dans un fichier temporaire. Les observations visuelles, références documentaires et résultats MCP sont affichés dans des zones dédiées. Les modes Simple et Agent restent sur la page Assistant.
+
+L’URL de reprise contient seulement l’identifiant stable du workflow. Chaque ouverture relit le checkpoint et vérifie l’identité et l’équipement auprès du workflow. La création n’est présentée comme confirmée qu’après retour structuré. Les reruns Streamlit n’exécutent aucune décision à eux seuls. Les verrous, l’approbation liée au contenu et le reçu transactionnel sont ceux d’E2.3. [Démonstration E2.4](DEMO.md#scénarios-e24-dans-streamlit)

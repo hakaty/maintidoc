@@ -57,6 +57,7 @@ class TicketOutcome(BaseModel):
     ]
     workflow_id: UUID | None = None
     message: str
+    error_code: Literal["postgres_unavailable", "mcp_unavailable"] | None = None
     draft: TicketDraft | None = None
     ticket: CreatedTicket | None = None
     decision: Decision | None = None
@@ -288,6 +289,7 @@ class TicketWorkflow:
 
     @staticmethod
     def _failure(exc: Exception, workflow_id: UUID | None = None) -> TicketOutcome:
+        error_code = None
         if isinstance(exc, (AccessDeniedError, EquipmentNotFoundError)):
             status, message = "access_denied", "Accès au workflow ou à l’équipement refusé."
         elif isinstance(exc, ApprovalRequiredError):
@@ -298,7 +300,16 @@ class TicketWorkflow:
             status, message = "budget_exceeded", "Budget automatique de traitement atteint."
         else:
             status, message = "unavailable", "Le service de maintenance est indisponible."
-        return TicketOutcome(status=status, workflow_id=workflow_id, message=message)
+            if isinstance(exc, psycopg.Error):
+                error_code = "postgres_unavailable"
+            elif isinstance(exc, ProtocolError):
+                error_code = "mcp_unavailable"
+        return TicketOutcome(
+            status=status,
+            workflow_id=workflow_id,
+            message=message,
+            error_code=error_code,
+        )
 
     async def start(self, equipment: str, title: str, observation: str) -> TicketOutcome:
         return await self._start(equipment, title, observation)
@@ -386,6 +397,18 @@ class TicketWorkflow:
                 if row["revoked_at"] is not None:
                     raise ApprovalRequiredError
                 snapshot = await graph.aget_state(config)
+                if (
+                    review_only
+                    and not snapshot.values.get("outcome")
+                    and row["decision"] == "approve"
+                    and not row["valid"]
+                ):
+                    return TicketOutcome(
+                        status="approval_required",
+                        workflow_id=workflow_id,
+                        message="L’approbation a expiré. Préparez un nouveau brouillon.",
+                        draft=TicketDraft.model_validate(snapshot.values["draft"]),
+                    )
                 if review_only or snapshot.values.get("outcome"):
                     return self._outcome(
                         snapshot.values,

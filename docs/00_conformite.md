@@ -132,3 +132,12 @@ L’approbation humaine, la reprise après interruption et l’écriture des tic
 | Action sensible via MCP | Refus sans écriture. Création confirmée dans un schéma pédagogique via une session MCP stdio réelle. |
 | Idempotence et budgets | Verrou transactionnel PostgreSQL, ticket unique par workflow, tests d’appels concurrents et de réponse perdue. Une lecture et deux tentatives d’écriture au maximum, zéro appel modèle. |
 | Reproductibilité et preuves | [Démonstration](DEMO.md#scénarios-e23), [rapport E2.3](E2_3_REPORT.md) et captures synthétiques dans le README. |
+
+## Complément E2.4 — Streamlit
+
+| Exigence | Mise en œuvre |
+| --- | --- |
+| Consultation multimodale et historique | Page Maintenance, séparation des citations, observations et informations MCP, identité du lanceur local. |
+| Approbation et refus explicites | Contenu exact affiché avant l’appel au workflow E2.3. Confirmation de création conditionnée au résultat MCP. |
+| Reprise et protection contre les doublons | Relecture du checkpoint par identifiant de workflow. Tests d’actualisation, de réponse perdue et de création unique. |
+| Preuves et limites | [Rapport E2.4](E2_4_REPORT.md), [démo Streamlit](DEMO.md#scénarios-e24-dans-streamlit) et captures intégrées au README. |

@@ -30,19 +30,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import contextlib  # noqa: E402
 import json  # noqa: E402
+import os  # noqa: E402
 
 import streamlit as st  # noqa: E402
 
 from app.config import Settings, get_settings  # noqa: E402
-from app.indexing.embedder import get_query_embedder  # noqa: E402
-from app.llm_factory import get_llm  # noqa: E402
-from ui.components.cards import render_error_card  # noqa: E402
-from ui.components.sidebar import (  # noqa: E402
-    CHECK_TIMEOUT_SECONDS,
-    _check_db,
-    _check_ollama,
-    render_sidebar,  # noqa: E402
-)
 from ui.theme import build_css  # noqa: E402
 
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
@@ -60,6 +52,8 @@ st.set_page_config(page_title="MaintiDoc", page_icon=LOGO_PATH, layout="wide")
 
 @st.cache_resource(show_spinner=False)
 def _warm_up_embedder() -> bool:
+    from app.indexing.embedder import get_query_embedder
+
     get_query_embedder()
     return True
 
@@ -69,6 +63,8 @@ def _warm_up_llm(settings: Settings) -> bool:
     """One throwaway call so the first real question doesn't pay for Ollama
     loading the model into VRAM -- best-effort, a failure here must not
     block the app (the real question will surface the error normally)."""
+    from app.llm_factory import get_llm
+
     with contextlib.suppress(Exception):  # best-effort warm-up, never fatal
         get_llm(settings, num_predict=1, num_ctx=settings.rag_num_ctx).invoke("Bonjour")
     return True
@@ -154,6 +150,10 @@ def main() -> None:
         ),
         st.Page("app_pages/document.py", title="Document", icon=":material/description:"),
     ]
+    if os.getenv("MAINTIDOC_MCP_USER_ID", "").strip():
+        pages.append(st.Page(
+            "app_pages/maintenance.py", title="Maintenance", icon=":material/handyman:",
+        ))
     # position="hidden": Streamlit draws no nav UI of its own -- the sidebar
     # below is built entirely by us (logo+wordmark ABOVE the nav links,
     # matching the reference; st.navigation(position="sidebar") instead put
@@ -165,6 +165,18 @@ def main() -> None:
         _render_logo_header()
         for p in pages:
             st.page_link(p)
+
+    if page.title == "Maintenance":
+        page.run()
+        return
+
+    from ui.components.cards import render_error_card
+    from ui.components.sidebar import (
+        CHECK_TIMEOUT_SECONDS,
+        _check_db,
+        _check_ollama,
+        render_sidebar,
+    )
 
     # M7.5 section 5 fix: Settings() raises (via a pydantic validator) when
     # LLM_PROVIDER=openrouter and OPENROUTER_API_KEY is empty -- previously
