@@ -15,6 +15,7 @@ from llama_index.core.vector_stores.types import (
     MetadataFilter,
     MetadataFilters,
     VectorStoreQuery,
+    VectorStoreQueryMode,
 )
 from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
@@ -24,7 +25,7 @@ from app.corpus.manifest import resolve_under
 from app.images.clip_encoder import ClipEncoder
 from app.indexing.embedder import unload_query_embedder
 from app.llm_factory import get_llm, get_vlm
-from app.rag.retriever import RetrievedNode, _to_retrieved_node, retrieve
+from app.rag.retriever import RetrievedNode, _apply_budget, _to_retrieved_node, retrieve
 from app.rag.service import REFUSAL_TEXT, Citation, RAGAnswer, detect_injection
 
 PROMPT_VERSION = "corpus_answer_v1"
@@ -72,6 +73,32 @@ def _local_ollama(index: CorpusIndex) -> bool:
     ).hostname in {"localhost", "127.0.0.1", "::1"}
 
 
+def _exact_ocr_matches(
+    index: CorpusIndex, term: str, filters: MetadataFilters, k: int
+) -> list[RetrievedNode]:
+    result = index.text.query(
+        VectorStoreQuery(
+            query_str=term,
+            mode=VectorStoreQueryMode.TEXT_SEARCH,
+            similarity_top_k=min(k, 10),
+            filters=MetadataFilters(
+                filters=[
+                    filters,
+                    MetadataFilter(key="text_origin", value="ocr"),
+                    MetadataFilter(key="content_type", value="text"),
+                ],
+                condition=FilterCondition.AND,
+            ),
+        )
+    )
+    exact = re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE)
+    return [
+        _to_retrieved_node(node, score)
+        for node, score in zip(result.nodes or [], result.similarities or [], strict=True)
+        if exact.search(node.get_content())
+    ]
+
+
 def search_text(
     index: CorpusIndex,
     question: str,
@@ -92,6 +119,7 @@ def search_text(
     )
     if settings.device != "cpu" and settings.embed_query_device != "cpu":
         settings = settings.model_copy(update={"embed_query_device": "cpu"})
+    filters = metadata_filters(scope)
     result = retrieve(
         question,
         settings=settings,
@@ -99,9 +127,24 @@ def search_text(
         k=k,
         content_type=content_type,
         query_store=index.text,
-        metadata_filters=metadata_filters(scope),
+        metadata_filters=filters,
     )
-    return _present_paths(index, result.nodes)
+    nodes = result.nodes
+    term = question.strip()
+    if (
+        result.refused
+        and mode == "hybrid"
+        and settings.pgvector_hybrid_search
+        and content_type in (None, "text")
+        and term.isalnum()
+    ):
+        # A rare OCR token can match exactly while falling below the semantic threshold.
+        nodes = _apply_budget(
+            _exact_ocr_matches(index, term, filters, k),
+            settings.rag_max_nodes,
+            settings.rag_context_budget_tokens,
+        )
+    return _present_paths(index, nodes)
 
 
 def _validate_input_image(path: Path) -> None:

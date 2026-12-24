@@ -324,6 +324,36 @@ def isolated_index(tmp_path, monkeypatch):
 
 
 @pytest.mark.integration
+@pytest.mark.ocr
+def test_exact_ocr_term_is_retrieved_below_semantic_threshold(
+    isolated_index, authored, tmp_path, monkeypatch
+):
+    index = isolated_index
+    index.settings = index.settings.model_copy(update={"rag_min_score": 0.5})
+    entry = _pdf(tmp_path, authored[0], scan="ORBITOCR Test")
+    loaded = ingest_module.ingest(index, tmp_path, Manifest(documents=[entry]), ocr=_ocr())
+    assert len(loaded.indexed) == 1 and not loaded.errors
+    monkeypatch.setattr(SmallText, "embed_query", lambda self, value: np.asarray([0, 0, 1, 0]))
+
+    scope = SearchScope(
+        equipment_type=entry.equipment_type,
+        document_id=entry.document_id,
+        document_version=entry.document_version,
+        access_groups=tuple(entry.access_groups),
+    )
+    assert not search_text(index, "ORBITOCR", scope, mode="vector")
+    hits = search_text(index, "ORBITOCR", scope)
+    assert [(hit.document_id, hit.document_version, hit.page, hit.text_origin) for hit in hits] == [
+        (entry.document_id, entry.document_version, 2, "ocr")
+    ]
+    assert not search_text(index, "ORBITOC", scope)
+    other_version = scope.model_copy(update={"document_version": "v3"})
+    other_group = scope.model_copy(update={"access_groups": ("other",)})
+    assert not search_text(index, "ORBITOCR", other_version)
+    assert not search_text(index, "ORBITOCR", other_group)
+
+
+@pytest.mark.integration
 def test_ingest_search_update_and_restore(isolated_index, authored, tmp_path, monkeypatch):
     index = isolated_index
     root = tmp_path / "source"

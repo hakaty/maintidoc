@@ -1,5 +1,86 @@
 # Rapport final M10 — Corpus multidocument, OCR et métadonnées
 
+## Reprise après E2.5
+
+Le point de départ est `710a6a44b5c07560f96a64ef2e5ed2efbadbd310` sur `main`, synchronisé avec `origin/main`. Le travail M10 suspendu était déjà conservé dans `bba0321`. Il livrait le générateur, le manifeste, l’OCR, le registre, l’index, la recherche, les citations et la sauvegarde. La reprise vérifie ces fonctions sur le dépôt qui intègre E2.1 à E2.5 et ajoute les preuves au README.
+
+Les sept archives présentes avant la reprise ont passé le contrôle CRC. PostgreSQL 16.15 et pgvector 0.8.7 ont répondu. Les profils Compose CPU et GPU ont passé `config --quiet`. L’indexation de reprise utilise une base neuve et deux schémas distincts pour l’index et la restauration. Les PDF de démonstration et les journaux restent dans le répertoire local ignoré `exports/`. `AGENTS.md` et `CLAUDE.md` restent locaux.
+
+### Corpus et restauration sur les services réels
+
+| Indicateur | Mesure de reprise |
+| --- | ---: |
+| PDF générés et éditions publiées | 36 / 36 |
+| Pompes / compresseurs | 18 / 18 |
+| Identifiants distincts / éditions | 34 / 36 |
+| Pages / pages OCR | 40 / 4 |
+| Passages / tableaux / images | 40 / 36 / 40 |
+| Nœuds texte / image uniques en PostgreSQL | 152 / 40 |
+| Réingestion du même manifeste | 36 inchangées, 0 écriture, 0 doublon |
+| Temps d’indexation / réingestion | 213,750 s / 0,234 s |
+| Archive / fichiers restaurés à empreinte identique | 1 826 447 octets / 76 |
+
+Le manifeste régénéré est identique au fichier versionné. BGE-M3 et MobileCLIP ont utilisé leurs poids locaux sur la RTX 3060 Laptop. Les durées sont celles d’une exécution de reprise, avec la suite pytest en parallèle. L’export M10 a été restauré dans un second schéma de la base de travail isolée. Une comparaison SQL dans les deux sens a confirmé l’égalité du registre, des textes, des métadonnées et des vecteurs. Les empreintes des 36 PDF et des 40 images concordent. Le contrôle CRC de l’archive a réussi.
+
+Les scans sont les pages 2 de `pumps_troubleshooting_brume90`, `pumps_report_azur40`, `compressors_troubleshooting_nectar43` et `compressors_report_silex70`. Chacune est sans texte natif et contient une image de 1 364 × 1 930 pixels. Les quatre images extraites correspondent pixel pour pixel aux images incorporées. Tesseract a lu les scans en français et en anglais.
+
+### Recherche, filtres et citations
+
+Avant correction, le résultat OCR de `NECTARLUCIDE` était classé premier par PostgreSQL, mais son score de 0,45704 restait sous le seuil sémantique de 0,50. L’interface de recherche ne renvoyait alors aucun nœud. La recherche hybride M10 vérifie désormais les correspondances plein texte exactes dans les passages OCR lorsqu’une requête d’un seul terme alphanumérique tombe sous ce seuil. Le repli applique les filtres dans la requête PostgreSQL et conserve le budget de contexte. Le seuil de la Partie I et le mode vectoriel seul sont inchangés.
+
+Sur l’index restauré, `ARCHIPELBRUME` renvoie le guide Brume 90 v1, page 2, et `NECTARLUCIDE` renvoie le guide Nectar 43 v1, page 2. Les deux passages portent la provenance OCR. La recherche filtrée sur les pompes renvoie plusieurs documents de cette famille, dont les manuels Azur 40 et Azur 42. Le filtre v2 sélectionne l’édition où figure le repère Q-17.
+
+| Document cité | Version | Page | Identifiant de l’élément résolu |
+| --- | --- | ---: | --- |
+| `pumps_manual_azur40` | v1 | 1 | `ed6fc43d6f29257d7895996100e6c237c` |
+| `pumps_manual_azur40` | v2 | 1 | `e07cb993c638854e886c021eb63014e88` |
+| `compressors_troubleshooting_nectar43` | v1 | 2 | `e822a3e8719175b478ac88fde973b6e6a` |
+
+Ces références viennent du résolveur appliqué aux résultats réels de PostgreSQL. Un jeton qui dépasse la liste des éléments récupérés est rejeté.
+
+Pour le repère `NECTARLUCIDE`, la combinaison groupe, version et famille attendue donne un résultat. Une version, une famille ou un groupe différents donnent zéro résultat. Le passage récupéré contient une instruction factice. `answer` l’a signalée, écartée et a terminé avec `no_evidence`, sans citation.
+
+Ollama a associé Q-14 à Azur 40 v1 et Q-17 à Azur 40 v2, avec des citations distinctes à la page 1. MobileCLIP a classé la figure originale d’Azur 40 en tête de la recherche dans l’index restauré, avec une similarité de 0,99999. Les cinq résultats proviennent de cinq documents. Un contrôle de la Partie I a retrouvé 388 nœuds texte et 52 nœuds image, et le fichier PDF local a conservé son empreinte pendant le contrôle.
+
+Les captures du README présentent les résultats de la commande locale, mis en forme à partir des données réellement mesurées, ainsi qu’une image synthétique lue dans l’index restauré. Les 24 captures précédentes sont conservées.
+
+### Tests et non-régression
+
+Le passage complet avant correction a donné 499 réussites, zéro échec et zéro test ignoré en 801,83 s. Le passage ciblé du corpus et d’E2.1 à E2.4 a donné 71 réussites. Après correction, les 22 tests du corpus ont réussi, dont le nouveau test de repli exact. Il utilise PostgreSQL et Tesseract réels, avec des vecteurs simulés pour placer le score sous le seuil. Les mesures de recherche et d’indexation de la reprise utilisent les modèles réels et l’index des 36 PDF.
+
+La suite complète après correction a donné **500 réussites, zéro échec et zéro test ignoré en 549,85 s**. Elle couvre aussi MCP, LangGraph et Streamlit. Le test historique de restauration a réussi avec le binaire `pg_dump` 18.4 déjà installé, ajouté au PATH du processus de test. L’unique avertissement concerne l’ancien import `fitz`. Ruff et `git diff --check` ont réussi.
+
+### Reproduction et limites de la reprise
+
+Avec `DATABASE_URL` dirigée vers une base de test dédiée et `CORPUS_TESSDATA` configuré, les commandes suivantes reproduisent le parcours sans reprendre les tables de la Partie I.
+
+```powershell
+python -m scripts.generate_corpus --output exports/m10-reprise/source
+python -m app.corpus --schema maintidoc_corpus_reprise --root exports/m10-reprise/index ingest --manifest exports/m10-reprise/source/manifest.json
+python -m app.corpus --schema maintidoc_corpus_reprise --root exports/m10-reprise/index export exports/m10-reprise/corpus.zip
+python -m app.corpus --schema maintidoc_corpus_reprisestore --root exports/m10-reprise/restore restore exports/m10-reprise/corpus.zip
+python -m app.corpus --schema maintidoc_corpus_reprisestore --root exports/m10-reprise/restore search --query NECTARLUCIDE --equipment-type industrial_compressors
+```
+
+L’authentification, l’autorisation par utilisateur et le contrôle à l’ouverture des sources sont **NON VÉRIFIÉS** dans M10. Les schémas PostgreSQL et le lancement natif ont été utilisés à la reprise. La construction et l’exécution du conteneur GPU Docker sont **NON VÉRIFIÉES**. Les mesures du benchmark français ci-dessous proviennent de la première réalisation. Elles ne couvrent pas d’autres familles d’équipements.
+
+### Checklist de reprise
+
+- [x] 36 PDF synthétiques régénérés avec le manifeste publié, 18 par famille.
+- [x] Publication isolée des 36 éditions et réingestion sans doublon.
+- [x] OCR réel sur quatre scans et conservation de leurs pixels.
+- [x] Recherche texte et image, filtres et citations contrôlés sur l’index restauré.
+- [x] Export et restauration vérifiés par empreintes et comparaison SQL.
+- [x] Partie I et archives existantes vérifiées.
+- [x] Suite complète, contrôles de lint et non-régression de l’étape 2.
+- [x] Trois nouvelles captures intégrées au README, avec les 24 captures antérieures.
+
+Pour l’étape 3, figer un jeu d’évaluation qui sépare les équipements et les révisions entre apprentissage et test. Mesurer le rappel et le rang du premier résultat pertinent avec le classement actuel avant toute adaptation du reranker.
+
+## Bilan de la première réalisation
+
+Les sections qui suivent conservent les mesures et l’état Git de la première réalisation du M10, avant le commit de sauvegarde et l’étape 2.
+
 ## 1. Résumé exécutif
 
 La chaîne M10 a généré, indexé et restauré les 36 PDF synthétiques. L’index contient 152 nœuds textuels et 40 nœuds visuels. Les quatre pages matricielles ont été traitées par Tesseract. La recherche réelle et Ollama ont relié les réponses à leurs documents, éditions et éléments. La Partie I reste dans son index et ses répertoires historiques.

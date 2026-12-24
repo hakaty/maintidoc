@@ -93,10 +93,10 @@ Les preuves d’exécution et les limites sont détaillées dans le
 | Exigence | Section du cahier des charges | État et preuve |
 | --- | --- | --- |
 | 30 à 50 documents autorisés, deux familles | §2 | 36 PDF pédagogiques, 18 par famille. Contenu original et empreintes dans le manifeste M10. |
-| LlamaIndex, PyMuPDF, OCR, stockage local et pgvector | §3 et §4.1 | Le lecteur existant déclenche Tesseract pour les pages matricielles. L’index M10 conserve ses propres tables PostgreSQL et ses médias. |
+| LlamaIndex, PyMuPDF, OCR, stockage local et pgvector | §3 et §4.1 | Quatre scans traités par Tesseract, 152 nœuds texte et 40 nœuds image en PostgreSQL. Réingestion sans doublon et restauration des 36 éditions dans une base de validation isolée. |
 | Document, version, page, élément et groupes | §4.1 | Registre versionné et métadonnées héritées par les nœuds. Empreintes de fichier et chemins contrôlés. |
-| Recherche dense et hybride, fusion et images | §4.2 | BGE-M3, PGVectorStore, fusion RRF du RAG et MobileCLIP. Benchmark de légendes françaises dans eval/. |
-| Contrôle d’accès avant et après récupération | §4.2 et §9 | Filtres documentaires structurés pris en compte par les requêtes M10. Authentification et autorisation réservées au M11. |
+| Recherche dense et hybride, fusion et images | §4.2 | BGE-M3, PGVectorStore, fusion RRF du RAG et MobileCLIP. Repli plein texte pour les correspondances OCR exactes sous le seuil sémantique. Benchmark de légendes françaises dans eval/. |
+| Contrôle d’accès avant et après récupération | §4.2 et §9 | Filtres document, version, famille et groupes dans les requêtes M10. Contrôle de l’identité et autorisations de bout en bout non vérifiés dans M10. |
 | Références multimodales vérifiables | §4.2 et §7 | La réponse M10 résout chaque jeton vers un élément récupéré, sa page et sa version. Le profil d’index identifie les encodeurs et le prompt a une version. |
 | Tests d’injection OCR | §9 | Un scan original contient une instruction factice. Le test OCR et les tests du contexte de génération distinguent sources et instructions. |
 | MCP, approbation, adaptation de modèle, MLOps | §5, §6 et §11 | Jalons ultérieurs de la feuille de route. |

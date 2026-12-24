@@ -185,6 +185,33 @@ La suite intégrale a donné **498 réussites, aucun échec et un test ignoré**
 L’export et la restauration ont réussi en relance ciblée avec le binaire
 `pg_dump` local explicitement ajouté au PATH du test.
 
+## M10 — Corpus multidocument, OCR et métadonnées
+
+Les **36 PDF pédagogiques** couvrent 18 documents sur les pompes centrifuges
+et 18 sur les compresseurs industriels. PostgreSQL + pgvector a indexé
+**152 nœuds textuels et 40 nœuds visuels**. Tesseract a lu les quatre pages
+scannées. La réingestion n’a créé aucun doublon. La restauration a récupéré
+les 36 éditions et confirmé les empreintes des 76 fichiers.
+
+![Indexation des deux familles et résultats des recherches OCR](docs/screenshots/m10-ingestion-ocr.png)
+
+Les repères fictifs `ARCHIPELBRUME` et `NECTARLUCIDE` renvoient aux pages 2
+de leurs guides. Le repli plein texte retrouve les termes OCR exacts que
+le seuil sémantique écarte, en conservant les filtres.
+
+![Recherche par image et citations de plusieurs éditions](docs/screenshots/m10-recherche-citations.png)
+
+MobileCLIP retrouve la figure Azur 40 dans l’index restauré. Les références
+document, version, page et élément distinguent les deux éditions d’Azur 40
+et le guide Nectar 43. Les filtres de groupe sont destinés à l’usage local.
+Voir le [guide du corpus](docs/CORPUS.md) et le
+[rapport de reprise](docs/M10_REPORT.md#reprise-après-e25).
+
+![Résultat de la suite pytest complète après le correctif M10](docs/screenshots/m10-tests.png)
+
+La suite complète a donné **500 réussites, zéro échec et zéro test ignoré**.
+Elle inclut les tests MCP, LangGraph, Streamlit et la restauration historique.
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -198,13 +225,13 @@ L’export et la restauration ont réussi en relance ciblée avec le binaire
 | 7  | RAG agentique LangChain                     | ✅ |
 | 8  | Conformité, note technique, démo, release   | ✅ |
 | 9  | Audit et planification                     | ✅ |
-| 10 | Corpus multidocument, OCR et métadonnées    | Suspendu, voir le [rapport technique M10](docs/M10_REPORT.md) |
+| 10 | Corpus multidocument, OCR et métadonnées    | Terminé et vérifié. [Rapport M10](docs/M10_REPORT.md#reprise-après-e25) |
 
 ## Feuille de route officielle
 
 | Étape | Périmètre et progression |
 | --- | --- |
-| 1 | RAG multimodal. Partie I terminée. Travaux M10 suspendus. |
+| 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
 | 3 | Fine-tuning. |
 | 4 | Telegram/Discord, sécurité et déploiement. |

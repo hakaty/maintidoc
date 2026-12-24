@@ -68,6 +68,8 @@ python -m app.corpus answer "Compare les repères Azur 40 v1 et v2 en indiquant 
 
 La recherche texte utilise BGE-M3 et pgvector avec recherche dense ou hybride. La fusion RRF de la Partie I reste disponible pour les reformulations locales. L’image vers image utilise MobileCLIP. `--figures` mise sur BGE-M3 pour rechercher les légendes en français. Les filtres document, version, famille et groupes s’appliquent dans les requêtes PostgreSQL. Une liste de groupes invalide ou vide ne confère aucun accès. `pump_team` et `compressor_team` sont des identifiants fictifs. Six PDF sont partagés entre ces deux groupes.
 
+En mode hybride, si le seuil sémantique écarte les résultats d’une requête composée d’un seul terme alphanumérique, une recherche plein texte vérifie les correspondances exactes dans les passages OCR en conservant les mêmes filtres. C’est le cas du repère fictif `NECTARLUCIDE`. La recherche dense seule conserve son seuil sémantique.
+
 `answer` utilise Ollama local pour le corpus. Une question avec `--image` peut joindre des figures récupérées au modèle de vision. Un jeton de référence de type `[S1]` est résolu vers une source récupérée, avec document, version, page et élément. Une réponse avec une référence inconnue est refusée. Les données OCR sont traitées comme des sources non fiables. Les passages reconnus par l’heuristique d’injection sont écartés du contexte de génération. Cette protection et les filtres sont destinés à un usage local. L’authentification, l’autorisation par utilisateur et le contrôle d’accès à l’affichage relèvent du M11.
 
 ## Export, restauration et retour arrière
@@ -90,3 +92,5 @@ docker compose --profile app --profile gpu config --quiet
 ```
 
 Les tests marqués `integration` utilisent PostgreSQL. Les tests marqués `ocr` utilisent le vrai moteur avec des pages matricielles. Des encodeurs simulés rendent les tests de transaction déterministes. Le benchmark visuel traite huit requêtes françaises, leurs équivalents anglais rédigés pour le test et les légendes françaises du corpus. Il mesure le taux de présence dans les cinq premiers résultats, le rang réciproque moyen et la latence. Ces mesures concernent le corpus pédagogique.
+
+Le [rapport M10](M10_REPORT.md#reprise-après-e25) distingue la première réalisation de la validation après E2.5. Pour reproduire cette dernière, utiliser une base de travail dédiée dans `DATABASE_URL`, un répertoire local isolé et un schéma distinct pour la restauration. Les 36 PDF sont générés à partir du manifeste et de ses sources suivies dans Git.
