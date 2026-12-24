@@ -121,9 +121,10 @@ class Services:
             )
             config = yaml.safe_load((PROMPTS / f"{name}.yaml").read_text(encoding="utf-8"))
             content = config["instruction"] + "\n" + json.dumps(data, ensure_ascii=False)
-            model = get_llm(settings)
+            # Streamlit creates a fresh asyncio loop for each consultation.
+            # An HTTP connection from the previous loop cannot be reused.
+            model = get_vlm(settings) if image else get_llm(settings, reuse_client=False)
             if image:
-                model = get_vlm(settings)
                 content = [
                     {"type": "text", "text": content},
                     {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image}"}},

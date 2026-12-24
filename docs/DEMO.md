@@ -223,3 +223,80 @@ python -m streamlit run ui/streamlit_app.py --server.address 127.0.0.1
 Ouvrir **Maintenance**, puis **Consultation**. Sélectionner **Historique et tickets**, saisir `PUMP-001` et cliquer sur **Consulter**. Pour la question documentaire ou la photo, configurer au préalable un PDF pédagogique indexé avec `PDF_PATH`, `PGVECTOR_TEXT_TABLE` et `PGVECTOR_IMAGE_TABLE`, puis activer `MAINTIDOC_LOCAL_DOCUMENT_ACCESS=1` dans le lanceur et redémarrer Streamlit. Utiliser un modèle Ollama local déjà disponible.
 
 Dans **Validation des tickets**, saisir l’équipement, le titre et la description, puis cliquer sur **Créer le brouillon**. Vérifier le contenu affiché et choisir **Refuser** ou **Approuver**. Actualiser la page pour rouvrir le workflow courant, ou rouvrir son identifiant depuis le formulaire. Si une décision est enregistrée et sa réponse indisponible, utiliser **Reprendre la décision enregistrée**. Pour corriger un brouillon, utiliser **Modifier le brouillon**, puis confirmer le remplacement avant une nouvelle revue. [Rapport E2.4](E2_4_REPORT.md)
+
+## E2.5 — Démonstration de l’étape 2
+
+### Préparer le poste
+
+Utiliser un schéma pédagogique isolé. Pour la démonstration publique, générer une copie locale du PDF synthétique MDX-100 et d’un panneau fictif. Les commandes gardent les PDF et les fichiers d’index de démonstration dans `exports/` et dans des tables PostgreSQL distinctes.
+
+```powershell
+python -m pip install -e '.[orchestration,dev]'
+docker compose up -d --wait db
+$project = (Get-Location).Path
+$env:MCP_MAINTENANCE_SCHEMA = 'maintidoc_maintenance_e25demo'
+$env:MAINTIDOC_MCP_USER_ID = 'demo_pompes'
+$env:MAINTIDOC_LOCAL_DOCUMENT_ACCESS = '1'
+$env:PDF_PATH = "$project/exports/e25-demo/manuel-pedagogique-mdx.pdf"
+$env:MEDIA_DIR = "$project/exports/e25-demo/data/media"
+$env:MODELS_DIR = "$project/models"
+$env:PGVECTOR_TEXT_TABLE = 'maintidoc_e25_demo_text'
+$env:PGVECTOR_IMAGE_TABLE = 'maintidoc_e25_demo_images'
+python -m app.mcp.seed
+python -m app.orchestration ticket init
+```
+
+```powershell
+$OutputEncoding = [Text.Encoding]::UTF8
+@'
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+import pymupdf
+from app.config import get_settings
+from app.images.pipeline import run_enrichment
+from app.indexing.stores import build_index
+from app.ingestion.pipeline import run_extraction
+from scripts.make_sample_pdf import make_pdf
+
+settings = get_settings()
+demo = settings.pdf_path.parent
+demo.mkdir(parents=True, exist_ok=True)
+if not settings.pdf_path.exists():
+    sample = make_pdf(demo / 'sample.pdf')
+    with pymupdf.open(sample) as document:
+        page = document.new_page()
+        page.insert_text((55, 65), 'Guide pédagogique des alertes simulées · MDX-100')
+        page.insert_text((55, 115), 'Le code pédagogique VIB-27 signale une mesure simulée hors plage.')
+        page.insert_text((55, 142), 'Le signal fictif sert uniquement aux démonstrations MaintiDoc.')
+        document.save(settings.pdf_path)
+image = Image.new('RGB', (760, 360), '#202934')
+draw = ImageDraw.Draw(image)
+for y, caption in ((48, 'ALARME VIB-27'), (136, 'PUMP-001'), (240, 'PANNEAU FICTIF')):
+    draw.text((42, y), caption, fill='white', font=ImageFont.load_default(size=44))
+image.save(demo / 'panneau.png')
+result = run_extraction(settings.pdf_path, processed_root=demo / 'data/processed',
+                        media_dir=settings.media_dir)
+run_enrichment(result.processed_dir, use_vlm=False, settings=settings)
+build_index(result.processed_dir, settings=settings)
+'@ | python -
+New-Item -ItemType Directory -Path exports/e25-demo/prompts -Force | Out-Null
+Copy-Item -Path prompts/* -Destination exports/e25-demo/prompts -Recurse -Force
+Push-Location exports/e25-demo
+try {
+    & "$project/.venv/Scripts/python.exe" -m streamlit run "$project/ui/streamlit_app.py" --server.address 127.0.0.1
+} finally {
+    Pop-Location
+}
+```
+
+Utiliser le `DATABASE_URL` local du lanceur si la connexion Compose diffère de la configuration par défaut. Les images publiques de ce rapport ont été prises avec la version du guide MDX-100 préparée pour E2.4, dont la page 9 contient la même phrase pédagogique. Les poids Ollama et BGE-M3 doivent être disponibles localement.
+
+### Déroulé de soutenance
+
+1. Dans **Maintenance**, poser une question sur le code VIB-27. Montrer la référence à la page 9 et le compteur MCP à zéro.
+2. Joindre `panneau.png` et demander ce que signifie VIB-27 selon le guide, puis l’historique de PUMP-001. Montrer séparément les observations, la référence documentaire, l’historique et les incertitudes. Contrôler avec `ollama ps` si le modèle visuel est chargé avant l’essai et préciser cette condition.
+3. Choisir **Historique et tickets** avec PUMP-001. Le ticket ouvert T-001 est affiché. Le ticket historique clos T-002 reste exclu de cette liste.
+4. Ouvrir **Validation des tickets**. Saisir un brouillon fictif, montrer les champs exacts et actualiser la page. Refuser le premier brouillon. Approuver un second brouillon, puis rouvrir son adresse dans un autre onglet pour vérifier le même identifiant.
+5. Avec l’identité du lanceur `demo_pompes`, consulter COMP-001 pour illustrer le refus du serveur MCP. Demander ensuite l’historique sans identifiant pour illustrer une clarification.
+
+Limiter la démonstration aux données fictives. Quand la photo ne permet pas une réponse vérifiable à froid, montrer le statut obtenu et distinguer l’essai après préchargement. La matrice A à L et les mesures sont dans le [rapport E2.5](E2_5_REPORT.md).

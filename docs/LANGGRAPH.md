@@ -86,3 +86,7 @@ Le brouillon réserve une consultation MCP. Deux tentatives d’écriture au max
 La page **Maintenance** appelle `run_request` pour le parcours de consultation et `TicketWorkflow` pour les décisions. La photographie est réencodée sans métadonnées EXIF dans un fichier temporaire. Les observations visuelles, références documentaires et résultats MCP sont affichés dans des zones dédiées. Les modes Simple et Agent restent sur la page Assistant.
 
 L’URL de reprise contient seulement l’identifiant stable du workflow. Chaque ouverture relit le checkpoint et vérifie l’identité et l’équipement auprès du workflow. La création n’est présentée comme confirmée qu’après retour structuré. Les reruns Streamlit n’exécutent aucune décision à eux seuls. Les verrous, l’approbation liée au contenu et le reçu transactionnel sont ceux d’E2.3. [Démonstration E2.4](DEMO.md#scénarios-e24-dans-streamlit)
+
+## E2.5 — Vérification des consultations successives
+
+Les consultations asynchrones créent un transport HTTP Ollama indépendant. La validation a reproduit une erreur de boucle fermée lors de la réutilisation du même client sur deux exécutions Streamlit. La durée de résidence du modèle Ollama et les budgets restent identiques. Les mesures distinguent la préparation de l’image, l’appel visuel, la session MCP, la recherche hybride, son repli lexical, la génération et la revue. [Rapport E2.5](E2_5_REPORT.md)

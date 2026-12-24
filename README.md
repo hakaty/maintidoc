@@ -45,6 +45,10 @@ graphe compilé.
 
 ![Figures pédagogiques retrouvées avec MobileCLIP](docs/screenshots/recherche-visuelle.png)
 
+La page 7 montre le schéma pompe-vanne. Les aplats bleu (page 2) et vert
+(page 4) sont des images de test présentes telles quelles dans le PDF
+synthétique MDX-100. Leurs légendes figurent séparément dans le document.
+
 ### Outils MCP, historique et scénario combiné
 
 ![Outils annoncés par le serveur MCP](docs/screenshots/mcp-outils.png)
@@ -144,6 +148,43 @@ reprise dans un second onglet ont conservé le même identifiant.
 La suite complète a donné **497 réussites, zéro échec et un test ignoré**.
 Le test d’export historique reste ignoré faute de `pg_dump` dans le PATH Windows.
 
+## E2.5 — Validation et démonstration de l’étape 2
+
+La validation rejoue le parcours avec photographie, preuve documentaire et
+historique MCP, puis la revue et la création d’un ticket sur des données
+fictives. Le refus a laissé **six tickets** dans la base de démonstration.
+L’approbation a porté le total à **sept**, puis le double clic et la reprise
+dans un second onglet ont conservé le même identifiant.
+
+Les captures E2.4 du parcours combiné, du brouillon, du refus et de la création
+restent affichées ci-dessus. Les nouveaux contrôles montrent les cas d’accès
+interdit, de panne PostgreSQL et de récupération partielle à froid. Voir le
+[rapport de validation](docs/E2_5_REPORT.md) et le
+[déroulé de soutenance](docs/DEMO.md#e25--démonstration-de-létape-2).
+
+![Accès à l’équipement refusé par MCP](docs/screenshots/e25-acces-refuse.png)
+
+Le compte de démonstration des pompes demande un compresseur et reçoit un refus,
+sans accès à l’historique de cet équipement.
+
+![Indisponibilité de PostgreSQL dans l’interface](docs/screenshots/e25-indisponibilite.png)
+
+Une instance de test vise un port PostgreSQL fermé. La page signale la panne
+et le nombre de tickets reste inchangé.
+
+![Premier essai photo à froid avant la correction du transport](docs/screenshots/e25-photo-froid.png)
+
+Le premier essai à froid a restitué les observations et les interventions.
+La génération du texte a échoué et la page a demandé une précision. Après
+correction du client HTTP, le scénario combiné a cité la page 9 et retourné
+l’historique MCP en **34,9 s à froid** et **24,8 s après préchargement**.
+
+![Résultats de la suite pytest E2.5](docs/screenshots/e25-tests.png)
+
+La suite intégrale a donné **498 réussites, aucun échec et un test ignoré**.
+L’export et la restauration ont réussi en relance ciblée avec le binaire
+`pg_dump` local explicitement ajouté au PATH du test.
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -164,7 +205,7 @@ Le test d’export historique reste ignoré faute de `pg_dump` dans le PATH Wind
 | Étape | Périmètre et progression |
 | --- | --- |
 | 1 | RAG multimodal. Partie I terminée. Travaux M10 suspendus. |
-| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md). |
+| 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
 | 3 | Fine-tuning. |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 

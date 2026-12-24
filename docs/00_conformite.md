@@ -141,3 +141,7 @@ L’approbation humaine, la reprise après interruption et l’écriture des tic
 | Approbation et refus explicites | Contenu exact affiché avant l’appel au workflow E2.3. Confirmation de création conditionnée au résultat MCP. |
 | Reprise et protection contre les doublons | Relecture du checkpoint par identifiant de workflow. Tests d’actualisation, de réponse perdue et de création unique. |
 | Preuves et limites | [Rapport E2.4](E2_4_REPORT.md), [démo Streamlit](DEMO.md#scénarios-e24-dans-streamlit) et captures intégrées au README. |
+
+## Complément E2.5 — Validation de l’étape 2
+
+Le [rapport E2.5](E2_5_REPORT.md) présente les scénarios A à L, les mesures réelles à froid et après préchargement, et les tests d’autorisation, de création et de reprise. Le [déroulé de soutenance](DEMO.md#e25--démonstration-de-létape-2) utilise un guide, un panneau et des équipements fictifs.

@@ -35,6 +35,7 @@ def get_llm(
     temperature: float | None = None,
     num_predict: int | None = None,
     num_ctx: int | None = None,
+    reuse_client: bool = True,
 ) -> BaseChatModel:
     settings = settings or get_settings()
     if settings.llm_provider == "ollama":
@@ -47,7 +48,7 @@ def get_llm(
             num_predict,
             num_ctx,
         )
-        if key not in _client_cache:
+        if not reuse_client or key not in _client_cache:
             kwargs: dict[str, object] = {}
             if temperature is not None:
                 kwargs["temperature"] = temperature
@@ -55,7 +56,10 @@ def get_llm(
                 kwargs["num_predict"] = num_predict
             if num_ctx is not None:
                 kwargs["num_ctx"] = num_ctx
-            _client_cache[key] = _build_ollama(settings.ollama_llm_model, settings, **kwargs)
+            model = _build_ollama(settings.ollama_llm_model, settings, **kwargs)
+            if not reuse_client:
+                return model
+            _client_cache[key] = model
         return _client_cache[key]
 
     key = (
@@ -65,13 +69,16 @@ def get_llm(
         temperature,
         num_predict,
     )
-    if key not in _client_cache:
+    if not reuse_client or key not in _client_cache:
         kwargs = {}
         if temperature is not None:
             kwargs["temperature"] = temperature
         if num_predict is not None:
             kwargs["max_tokens"] = num_predict
-        _client_cache[key] = _build_openrouter(settings.openrouter_llm_model, settings, **kwargs)
+        model = _build_openrouter(settings.openrouter_llm_model, settings, **kwargs)
+        if not reuse_client:
+            return model
+        _client_cache[key] = model
     return _client_cache[key]
 
 

@@ -18,6 +18,17 @@ def test_get_llm_ollama_returns_chat_ollama() -> None:
     assert llm.model == "qwen2.5:7b-instruct"
 
 
+def test_get_llm_can_isolate_transport_between_async_requests() -> None:
+    settings = _settings(llm_provider="ollama", ollama_keep_alive="20s")
+    cached = get_llm(settings)
+    first = get_llm(settings, reuse_client=False)
+    second = get_llm(settings, reuse_client=False)
+
+    assert first is not second and first is not cached and second is not cached
+    assert get_llm(settings) is cached
+    assert first.keep_alive == second.keep_alive == cached.keep_alive == "20s"
+
+
 def test_get_vlm_ollama_returns_chat_ollama() -> None:
     settings = _settings(llm_provider="ollama", ollama_vlm_model="qwen2.5vl:3b")
 
