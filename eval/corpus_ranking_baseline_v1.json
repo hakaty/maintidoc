@@ -1,0 +1,3376 @@
+{
+  "version": 1,
+  "gold_sha256": "19663ae8b72c2c0df118eabc8aaa3fbf30df9264cda6733d97d7a53428bf324f",
+  "manifest_sha256": "515fc1e6f37f20517360dbcc65ac48025cff6d019598f23f1533a2ff5c7e9b13",
+  "source_commit": "e4cd43010a253934b9139438e38a265f72b50a73",
+  "evaluator_sha256": "899a483a27911e31f88b9a4ebc09aee2de5ad968f2f9a895ebd1f5a31e04a4bf",
+  "versions": {
+    "sentence-transformers": "6.2.0",
+    "transformers": "5.22.1",
+    "torch": "2.14.1+cu126",
+    "llama-index-vector-stores-postgres": "0.9.0",
+    "PyMuPDF": "2.0"
+  },
+  "index": {
+    "schema": "maintidoc_corpus_evale31",
+    "profile": {
+      "pipeline_version": 1,
+      "embedding_model": "BAAI/bge-m3",
+      "embedding_dim": 1024,
+      "embedding_max_length": 1024,
+      "clip_model": "MobileCLIP-S2",
+      "clip_pretrained": "datacompdr",
+      "clip_dim": 512,
+      "hybrid": true,
+      "text_search_config": "french"
+    },
+    "editions": 36,
+    "text_passages": 40,
+    "postgresql": "16.15 (Debian 16.15-1.pgdg12+2)",
+    "pgvector": "0.8.7",
+    "text_snapshot_sha256": "6ae52e9f86899970e43ee1a49d4d78515f7f46a2d9c7dc724adea88232389a68"
+  },
+  "parameters": {
+    "embedding_model": "BAAI/bge-m3",
+    "embedding_max_length": 1024,
+    "embed_query_device": "cpu",
+    "pgvector_hybrid_search": true,
+    "pgvector_text_search_config": "french",
+    "rag_context_budget_tokens": 2500,
+    "rag_min_score": 0.5,
+    "rag_rrf_k": 60,
+    "rag_expansion_skip_score": 0.65,
+    "embedding_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "k": 10,
+    "mode": "hybrid",
+    "scope": "all_corpus",
+    "content_type": "text",
+    "reranker": null,
+    "expansion_model": {
+      "name": "qwen2.5:7b-instruct-q3_K_M",
+      "digest": "29492a92834144e177cd02ec748b95976f7d0f4dcd0e5a1493ac828aa9ba40ef",
+      "prompt_sha256": "4ff5143dc2dbed8c9fc80584ec1c652ec6abc887e1b5eec23a47cf5a6badb24c"
+    }
+  },
+  "source_checks": {
+    "pdf_hashes_checked": 36,
+    "positive_judgments_checked": 40,
+    "distinct_passages_checked": 31,
+    "distinct_ocr_passages_checked": 4,
+    "human_reviews": 0
+  },
+  "splits": {
+    "train_pool": {
+      "equipment": [
+        "silex70"
+      ],
+      "editions": 5,
+      "questions": 4
+    },
+    "validation": {
+      "equipment": [
+        "brume90"
+      ],
+      "editions": 5,
+      "questions": 4
+    },
+    "test": {
+      "equipment": [
+        "azur40",
+        "azur42",
+        "nectar41",
+        "nectar43"
+      ],
+      "editions": 26,
+      "questions": 16
+    }
+  },
+  "runs": {
+    "without_expansion": {
+      "overall": {
+        "questions": 24,
+        "relevant_per_question": {
+          "1": 14,
+          "2": 5,
+          "3": 4,
+          "4": 1
+        },
+        "recall_at_5": 0.9375,
+        "ndcg_at_5": 0.9484854676512847,
+        "mrr_at_10": 1.0,
+        "median_retrieval_ms": 149.1245
+      },
+      "by_split": {
+        "train_pool": {
+          "questions": 4,
+          "relevant_per_question": {
+            "1": 3,
+            "2": 1
+          },
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "median_retrieval_ms": 4029.9375
+        },
+        "validation": {
+          "questions": 4,
+          "relevant_per_question": {
+            "1": 4
+          },
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "median_retrieval_ms": 174.6295
+        },
+        "test": {
+          "questions": 16,
+          "relevant_per_question": {
+            "1": 7,
+            "2": 4,
+            "3": 4,
+            "4": 1
+          },
+          "recall_at_5": 0.90625,
+          "ndcg_at_5": 0.922728201476927,
+          "mrr_at_10": 1.0,
+          "median_retrieval_ms": 136.81099999999998
+        }
+      },
+      "rows": [
+        {
+          "id": "e31-001",
+          "split": "train_pool",
+          "relevant_passages": 1,
+          "retrieval_ms": 6084.444,
+          "ranking": [
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_procedure_silex70",
+              "v1",
+              1,
+              "e373b8cafc68d5c5d976bea8b4dbcb3a4"
+            ],
+            [
+              "compressors_troubleshooting_silex70",
+              "v1",
+              1,
+              "eadba9e1f684f59d18d58383b6f64c883"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-002",
+          "split": "train_pool",
+          "relevant_passages": 2,
+          "retrieval_ms": 187.41,
+          "ranking": [
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "compressors_troubleshooting_silex70",
+              "v1",
+              1,
+              "eadba9e1f684f59d18d58383b6f64c883"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_procedure_silex70",
+              "v1",
+              1,
+              "e373b8cafc68d5c5d976bea8b4dbcb3a4"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-003",
+          "split": "train_pool",
+          "relevant_passages": 1,
+          "retrieval_ms": 5530.471,
+          "ranking": [
+            [
+              "compressors_troubleshooting_silex70",
+              "v1",
+              1,
+              "eadba9e1f684f59d18d58383b6f64c883"
+            ],
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_procedure_silex70",
+              "v1",
+              1,
+              "e373b8cafc68d5c5d976bea8b4dbcb3a4"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-004",
+          "split": "train_pool",
+          "relevant_passages": 1,
+          "retrieval_ms": 2529.404,
+          "ranking": [
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-005",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 2613.306,
+          "ranking": [
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-006",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 169.331,
+          "ranking": [
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-007",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 179.928,
+          "ranking": [
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-008",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 110.101,
+          "ranking": [
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-009",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 135.636,
+          "ranking": [
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ],
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-010",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 137.422,
+          "ranking": [
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.6732934624429354,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-011",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 173.086,
+          "ranking": [
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.819876640193745,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-012",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 2241.627,
+          "ranking": [
+            [
+              "pumps_report_azur40",
+              "v1",
+              2,
+              "e5628791a88945441b770fdd1c65c8d96"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-013",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 129.373,
+          "ranking": [
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ],
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-014",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 131.66,
+          "ranking": [
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-015",
+          "split": "test",
+          "relevant_passages": 4,
+          "retrieval_ms": 180.584,
+          "ranking": [
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ],
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.9117958961647155,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-016",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 139.174,
+          "ranking": [
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_datasheet_nectar43",
+              "v1",
+              1,
+              "e028e9d80c5ff59b9be8f917f2c946c4c"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-017",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 148.993,
+          "ranking": [
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.944847956559586,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-018",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 163.385,
+          "ranking": [
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.9143091486983557,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-019",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 149.256,
+          "ranking": [
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.6732934624429354,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-020",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 136.2,
+          "ranking": [
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ],
+            [
+              "compressors_datasheet_nectar43",
+              "v1",
+              1,
+              "e028e9d80c5ff59b9be8f917f2c946c4c"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-021",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 117.96,
+          "ranking": [
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              2,
+              "e822a3e8719175b478ac88fde973b6e6a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-022",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 127.796,
+          "ranking": [
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_datasheet_nectar43",
+              "v1",
+              1,
+              "e028e9d80c5ff59b9be8f917f2c946c4c"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-023",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 123.06,
+          "ranking": [
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.5,
+            "ndcg_at_5": 0.8262346571285599,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-024",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 126.905,
+          "ranking": [
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        }
+      ]
+    },
+    "with_expansion": {
+      "overall": {
+        "questions": 24,
+        "relevant_per_question": {
+          "1": 14,
+          "2": 5,
+          "3": 4,
+          "4": 1
+        },
+        "recall_at_5": 0.9513888888888888,
+        "ndcg_at_5": 0.9417684910233505,
+        "mrr_at_10": 0.9791666666666666,
+        "median_retrieval_ms": 350.377
+      },
+      "by_split": {
+        "train_pool": {
+          "questions": 4,
+          "relevant_per_question": {
+            "1": 3,
+            "2": 1
+          },
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 0.9799301972870469,
+          "mrr_at_10": 1.0,
+          "median_retrieval_ms": 951.1665
+        },
+        "validation": {
+          "questions": 4,
+          "relevant_per_question": {
+            "1": 4
+          },
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 0.9077324383928643,
+          "mrr_at_10": 0.875,
+          "median_retrieval_ms": 997.0664999999999
+        },
+        "test": {
+          "questions": 16,
+          "relevant_per_question": {
+            "1": 7,
+            "2": 4,
+            "3": 4,
+            "4": 1
+          },
+          "recall_at_5": 0.9270833333333334,
+          "ndcg_at_5": 0.9407370776150479,
+          "mrr_at_10": 1.0,
+          "median_retrieval_ms": 125.07650000000001
+        }
+      },
+      "rows": [
+        {
+          "id": "e31-001",
+          "split": "train_pool",
+          "relevant_passages": 1,
+          "retrieval_ms": 127.037,
+          "ranking": [
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_procedure_silex70",
+              "v1",
+              1,
+              "e373b8cafc68d5c5d976bea8b4dbcb3a4"
+            ],
+            [
+              "compressors_troubleshooting_silex70",
+              "v1",
+              1,
+              "eadba9e1f684f59d18d58383b6f64c883"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-002",
+          "split": "train_pool",
+          "relevant_passages": 2,
+          "retrieval_ms": 2299.46,
+          "ranking": [
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_troubleshooting_silex70",
+              "v1",
+              1,
+              "eadba9e1f684f59d18d58383b6f64c883"
+            ],
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_procedure_silex70",
+              "v1",
+              1,
+              "e373b8cafc68d5c5d976bea8b4dbcb3a4"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.9197207891481876,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-003",
+          "split": "train_pool",
+          "relevant_passages": 1,
+          "retrieval_ms": 1775.296,
+          "ranking": [
+            [
+              "compressors_troubleshooting_silex70",
+              "v1",
+              1,
+              "eadba9e1f684f59d18d58383b6f64c883"
+            ],
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_procedure_silex70",
+              "v1",
+              1,
+              "e373b8cafc68d5c5d976bea8b4dbcb3a4"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-004",
+          "split": "train_pool",
+          "relevant_passages": 1,
+          "retrieval_ms": 88.571,
+          "ranking": [
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-005",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 1191.126,
+          "ranking": [
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "compressors_diagram_silex70",
+              "v1",
+              1,
+              "ef5eefacda1e851ddbd5de5935eff48b6"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              2,
+              "e76ea79fc449756a4a4a1c87ab85e25ff"
+            ],
+            [
+              "compressors_datasheet_silex70",
+              "v1",
+              1,
+              "e82ac26f6e441541f96c052057655891c"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-006",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 1964.927,
+          "ranking": [
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-007",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 803.007,
+          "ranking": [
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-008",
+          "split": "validation",
+          "relevant_passages": 1,
+          "retrieval_ms": 552.86,
+          "ranking": [
+            [
+              "pumps_report_brume90",
+              "v1",
+              1,
+              "e12d5b86caa165fbaad00ed194b76d263"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              2,
+              "e88e658e01e645705a1c75835de694da4"
+            ],
+            [
+              "pumps_diagram_brume90",
+              "v1",
+              1,
+              "e116d061b545058faa3f2c89db99cc26b"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_troubleshooting_brume90",
+              "v1",
+              1,
+              "ee7007b68fd2752cca4845dd9359aa11a"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.6309297535714574,
+            "mrr_at_10": 0.5
+          }
+        },
+        {
+          "id": "e31-009",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 1880.325,
+          "ranking": [
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ],
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-010",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 1316.481,
+          "ranking": [
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.8885994691336017,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-011",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 147.894,
+          "ranking": [
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_diagram_azur40",
+              "v1",
+              1,
+              "e1303991fbea1556682c0584da386b918"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.819876640193745,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-012",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 93.473,
+          "ranking": [
+            [
+              "pumps_report_azur40",
+              "v1",
+              2,
+              "e5628791a88945441b770fdd1c65c8d96"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-013",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 114.472,
+          "ranking": [
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ],
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_diagram_azur42",
+              "v1",
+              1,
+              "e1dd0dafcd3d55d0786c913ece0b81ecf"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-014",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 1356.426,
+          "ranking": [
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_procedure_brume90",
+              "v1",
+              1,
+              "e1cf09ac488875f42bd479dffd0f822ec"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-015",
+          "split": "test",
+          "relevant_passages": 4,
+          "retrieval_ms": 127.543,
+          "ranking": [
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ],
+            [
+              "pumps_troubleshooting_azur40",
+              "v1",
+              1,
+              "e0582db57bc9950279f1a7c97ae291f1c"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "pumps_datasheet_azur42",
+              "v1",
+              1,
+              "e135082a781b45b57a33d6a19036e5cd4"
+            ],
+            [
+              "pumps_datasheet_azur40",
+              "v1",
+              1,
+              "e692cb032f8e251e3bebea8d943070f0d"
+            ],
+            [
+              "pumps_procedure_azur40",
+              "v1",
+              1,
+              "ecf2c66ee663a57a58decf3942c0667d0"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.9117958961647155,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-016",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 122.61,
+          "ranking": [
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_datasheet_nectar43",
+              "v1",
+              1,
+              "e028e9d80c5ff59b9be8f917f2c946c4c"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "pumps_datasheet_brume90",
+              "v1",
+              1,
+              "e75220696e11d54709ea998a27f52eb9f"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "pumps_procedure_azur42",
+              "v1",
+              1,
+              "efae3b44314bf523a9039f0c969066738"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-017",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 107.189,
+          "ranking": [
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v1",
+              1,
+              "e7536662316da5b629070556abfffc9f2"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "pumps_manual_azur42",
+              "v1",
+              1,
+              "e76bd63dc92795f0d90c1b8e99a224d36"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.944847956559586,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-018",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 2255.342,
+          "ranking": [
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 0.9871451602176229,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-019",
+          "split": "test",
+          "relevant_passages": 3,
+          "retrieval_ms": 111.763,
+          "ranking": [
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v2",
+              1,
+              "e164550c5eb0e55d8b811273a796c19ff"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.6732934624429354,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-020",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 117.367,
+          "ranking": [
+            [
+              "compressors_datasheet_nectar41",
+              "v1",
+              1,
+              "e903af50f6433514cacb778a65da6e605"
+            ],
+            [
+              "compressors_datasheet_nectar43",
+              "v1",
+              1,
+              "e028e9d80c5ff59b9be8f917f2c946c4c"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-021",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 84.588,
+          "ranking": [
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              2,
+              "e822a3e8719175b478ac88fde973b6e6a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-022",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 101.752,
+          "ranking": [
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "compressors_datasheet_nectar43",
+              "v1",
+              1,
+              "e028e9d80c5ff59b9be8f917f2c946c4c"
+            ],
+            [
+              "compressors_manual_nectar41",
+              "v1",
+              1,
+              "eed0970792d345cb0a727694b118fc656"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-023",
+          "split": "test",
+          "relevant_passages": 2,
+          "retrieval_ms": 1140.311,
+          "ranking": [
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "compressors_troubleshooting_nectar41",
+              "v1",
+              1,
+              "eb7e23615a4565c5981f6afd583116ee3"
+            ],
+            [
+              "pumps_troubleshooting_azur42",
+              "v1",
+              1,
+              "e5ba3d521667d566dac153217e8e4061a"
+            ],
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_procedure_nectar41",
+              "v1",
+              1,
+              "e29294219056c569aa49150ca1c25c8fa"
+            ],
+            [
+              "compressors_diagram_nectar41",
+              "v1",
+              1,
+              "e5241f0b2a3a855268e18f5885e9ad47a"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 0.5,
+            "ndcg_at_5": 0.8262346571285599,
+            "mrr_at_10": 1.0
+          }
+        },
+        {
+          "id": "e31-024",
+          "split": "test",
+          "relevant_passages": 1,
+          "retrieval_ms": 1391.82,
+          "ranking": [
+            [
+              "compressors_report_nectar43",
+              "v1",
+              1,
+              "e9fcaef1f92c45375a264e876839e9d6a"
+            ],
+            [
+              "pumps_report_azur40",
+              "v1",
+              1,
+              "ed24fffa834d35e4fa0b15d792026c74c"
+            ],
+            [
+              "compressors_procedure_nectar43",
+              "v1",
+              1,
+              "e834eb2ec8242551685ca54a4b050290c"
+            ],
+            [
+              "compressors_diagram_nectar43",
+              "v1",
+              1,
+              "e6bda7c2f880d5d05aa3ed3f90a6de67f"
+            ],
+            [
+              "compressors_manual_nectar43",
+              "v1",
+              1,
+              "e3a45f6bc695a50d1b31de63776f3eded"
+            ],
+            [
+              "compressors_troubleshooting_nectar43",
+              "v1",
+              1,
+              "e576003093cc35ef38f48543439531072"
+            ],
+            [
+              "pumps_manual_azur40",
+              "v2",
+              1,
+              "eb43cd36b8f59523eafebba61d48d90a7"
+            ],
+            [
+              "pumps_report_azur42",
+              "v1",
+              1,
+              "ed5f6c0d0e27757d49d683959ec9de3e3"
+            ],
+            [
+              "compressors_report_nectar41",
+              "v1",
+              1,
+              "e3a80e9275c7c52c8881b1be72b69886a"
+            ],
+            [
+              "compressors_report_silex70",
+              "v1",
+              1,
+              "ee2349439a9775310a33f41d5799b4807"
+            ]
+          ],
+          "metrics": {
+            "recall_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr_at_10": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

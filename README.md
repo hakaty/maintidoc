@@ -212,6 +212,24 @@ Voir le [guide du corpus](docs/CORPUS.md) et le
 La suite complète a donné **500 réussites, zéro échec et zéro test ignoré**.
 Elle inclut les tests MCP, LangGraph, Streamlit et la restauration historique.
 
+## E3.1 — Référence avant fine-tuning
+
+Le classement hybride M10 a été mesuré sur **24 questions**, dont 16 dans
+l’ensemble test. Les annotations relient 40 jugements à des passages vérifiés
+dans les PDF synthétiques et l’index. La revue humaine reste en attente.
+
+| Recherche sur les 24 questions | Recall@5 | nDCG@5 | MRR@10 |
+| --- | ---: | ---: | ---: |
+| Sans reformulation | 0,9375 | 0,9485 | 1,0000 |
+| Avec reformulations Ollama | 0,9514 | 0,9418 | 0,9792 |
+
+![Mesures réelles du classement E3.1 et résultats par ensemble](docs/screenshots/e31-classement-reference.png)
+
+Les chiffres proviennent de BGE-M3 et PostgreSQL sur un index isolé, sans
+reranker. Les **41 tests ciblés** ont réussi. Le
+[rapport E3.1](docs/E3_1_REPORT.md) présente la séparation des ensembles,
+le modèle recommandé et les limites du pilote.
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -233,7 +251,7 @@ Elle inclut les tests MCP, LangGraph, Streamlit et la restauration historique.
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | Fine-tuning. |
+| 3 | [E3.1, préparation et référence du reranker](docs/E3_1_REPORT.md). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I

@@ -1,0 +1,573 @@
+version: 1
+split_equipment:
+  train_pool:
+  - silex70
+  validation:
+  - brume90
+  test:
+  - azur40
+  - azur42
+  - nectar41
+  - nectar43
+questions:
+- id: e31-001
+  kind: simple
+  split: train_pool
+  question: Quel nombre de cases le feuillet Silex 70 attribue-t-il à sa fenêtre ?
+  equipment_ids:
+  - silex70
+  equipment_families:
+  - industrial_compressors
+  relevance: Le feuillet doit donner le nombre de cases associé à Silex 70.
+  annotation: &id001
+    origin: assistant_source_annotation
+    source_verification: pdf_and_index_checked
+    human_review: pending
+  passages:
+  - document_id: compressors_datasheet_silex70
+    document_version: v1
+    page: 1
+    element_id: e82ac26f6e441541f96c052057655891c
+    grade: 2
+    excerpt: une fenêtre à sept cases
+    source: native
+- id: e31-002
+  kind: multi_source
+  split: train_pool
+  question: Que dit la fiche Silex 70 sur le bord gris et comment la planche F le dessine-t-elle ?
+  equipment_ids:
+  - silex70
+  equipment_families:
+  - industrial_compressors
+  relevance: La fiche et la planche décrivent directement le pan coupé ou le cadre biseauté.
+  annotation: *id001
+  passages:
+  - document_id: compressors_datasheet_silex70
+    document_version: v1
+    page: 1
+    element_id: e82ac26f6e441541f96c052057655891c
+    grade: 2
+    excerpt: un encadrement gris à pan coupé
+    source: native
+  - document_id: compressors_diagram_silex70
+    document_version: v1
+    page: 1
+    element_id: ef5eefacda1e851ddbd5de5935eff48b6
+    grade: 2
+    excerpt: un grand cadre gris biseauté et trois traits parallèles
+    source: native
+- id: e31-003
+  kind: ambiguous
+  split: train_pool
+  question: Sur Silex 70, une légende L-18 suffit-elle pour trancher entre une case grisée et un afficheur vide
+    sans référence de série ?
+  equipment_ids:
+  - silex70
+  equipment_families:
+  - industrial_compressors
+  relevance: Le guide doit donner le rôle du repère et la limite en l’absence de référence de série.
+  annotation: *id001
+  passages:
+  - document_id: compressors_troubleshooting_silex70
+    document_version: v1
+    page: 1
+    element_id: eadba9e1f684f59d18d58383b6f64c883
+    grade: 2
+    excerpt: les deux légendes du corpus restent incompatibles lorsqu’on omet la référence de série
+    source: native
+- id: e31-004
+  kind: ocr
+  split: train_pool
+  question: SILEXORBE
+  equipment_ids:
+  - silex70
+  equipment_families:
+  - industrial_compressors
+  relevance: Le repère doit apparaître dans le scan original de la page citée.
+  annotation: *id001
+  passages:
+  - document_id: compressors_report_silex70
+    document_version: v1
+    page: 2
+    element_id: e76ea79fc449756a4a4a1c87ab85e25ff
+    grade: 2
+    excerpt: SILEXORBE
+    source: ocr
+- id: e31-005
+  kind: simple
+  split: validation
+  question: Quel indice d’affichage est associé à la fenêtre de Brume 90 dans le gabarit de données ?
+  equipment_ids:
+  - brume90
+  equipment_families:
+  - centrifugal_pumps
+  relevance: La source doit donner l’indice d’affichage, distinct du nombre de cases.
+  annotation: *id001
+  passages:
+  - document_id: pumps_datasheet_brume90
+    document_version: v1
+    page: 1
+    element_id: e75220696e11d54709ea998a27f52eb9f
+    grade: 2
+    excerpt: un indice d’affichage 12
+    source: native
+- id: e31-006
+  kind: near_match
+  split: validation
+  question: Dans le bordereau P-31 de Brume 90, lequel de C9 et C6 désigne le collecteur ?
+  equipment_ids:
+  - brume90
+  equipment_families:
+  - centrifugal_pumps
+  relevance: La procédure doit distinguer le collecteur du repère d’orientation.
+  annotation: *id001
+  passages:
+  - document_id: pumps_procedure_brume90
+    document_version: v1
+    page: 1
+    element_id: e1cf09ac488875f42bd479dffd0f822ec
+    grade: 2
+    excerpt: le repère de collecteur C9, souvent confondu avec le marqueur d’orientation C6
+    source: native
+- id: e31-007
+  kind: ambiguous
+  split: validation
+  question: Sur la photographie de Brume 90, le coin manque. Peut-on différencier R9 de R6 avec cette seule capture
+    ?
+  equipment_ids:
+  - brume90
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Le guide doit établir que les repères restent indiscernables dans cette condition.
+  annotation: *id001
+  passages:
+  - document_id: pumps_troubleshooting_brume90
+    document_version: v1
+    page: 1
+    element_id: ee7007b68fd2752cca4845dd9359aa11a
+    grade: 2
+    excerpt: il demeure impossible de départager les repères R9 et R6
+    source: native
+- id: e31-008
+  kind: ocr
+  split: validation
+  question: ARCHIPELBRUME
+  equipment_ids:
+  - brume90
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Le repère doit apparaître dans le scan original de la page citée.
+  annotation: *id001
+  passages:
+  - document_id: pumps_troubleshooting_brume90
+    document_version: v1
+    page: 2
+    element_id: e88e658e01e645705a1c75835de694da4
+    grade: 2
+    excerpt: ARCHIPELBRUME
+    source: ocr
+- id: e31-009
+  kind: simple
+  split: test
+  question: Quel débit de maquette est associé à la roue bleue d’Azur 40 ?
+  equipment_ids:
+  - azur40
+  equipment_families:
+  - centrifugal_pumps
+  relevance: La fiche doit associer la valeur à Azur 40, avec la roue correspondante.
+  annotation: *id001
+  passages:
+  - document_id: pumps_datasheet_azur40
+    document_version: v1
+    page: 1
+    element_id: e692cb032f8e251e3bebea8d943070f0d
+    grade: 2
+    excerpt: 8,4 unités de maquette et une roue bleue à trois lobes
+    source: native
+- id: e31-010
+  kind: near_match
+  split: test
+  question: Compare les repères de reconnaissance de cuve d’Azur 40 entre ses deux révisions.
+  equipment_ids:
+  - azur40
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Les deux manuels apportent directement leurs codes. Le guide v1 confirme le sens de l’ancien code.
+  annotation: *id001
+  passages:
+  - document_id: pumps_manual_azur40
+    document_version: v1
+    page: 1
+    element_id: e7536662316da5b629070556abfffc9f2
+    grade: 2
+    excerpt: Q-14 lorsque la cuve virtuelle n’a pas encore été reconnue
+    source: native
+  - document_id: pumps_manual_azur40
+    document_version: v2
+    page: 1
+    element_id: eb43cd36b8f59523eafebba61d48d90a7
+    grade: 2
+    excerpt: La révision v2 remplace Q-14 par Q-17
+    source: native
+  - document_id: pumps_troubleshooting_azur40
+    document_version: v1
+    page: 1
+    element_id: e0582db57bc9950279f1a7c97ae291f1c
+    grade: 1
+    excerpt: l’état Q-14 est « cuve à reconnaître »
+    source: native
+- id: e31-011
+  kind: ambiguous
+  split: test
+  question: Je vois une icône bleue sur une photo sans plaque. Comment vérifier si c’est la carte Azur 40 du carnet
+    ?
+  equipment_ids:
+  - azur40
+  - azur42
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Le guide établit l’ambiguïté sans plaque. Le rapport Corail documente une confusion et le manuel v2
+    la limite de la forme.
+  annotation: *id001
+  passages:
+  - document_id: pumps_troubleshooting_azur40
+    document_version: v1
+    page: 1
+    element_id: e0582db57bc9950279f1a7c97ae291f1c
+    grade: 2
+    excerpt: Une capture sans plaque peut représenter Azur 42 et appelle une clarification
+    source: native
+  - document_id: pumps_report_azur42
+    document_version: v1
+    page: 1
+    element_id: ed5f6c0d0e27757d49d683959ec9de3e3
+    grade: 1
+    excerpt: Une seconde capture a révélé les deux encoches
+    source: native
+  - document_id: pumps_manual_azur40
+    document_version: v2
+    page: 1
+    element_id: eb43cd36b8f59523eafebba61d48d90a7
+    grade: 1
+    excerpt: La forme du voyant ne permet pas de déterminer quelle révision est déployée
+    source: native
+- id: e31-012
+  kind: ocr
+  split: test
+  question: QUAIZUR
+  equipment_ids:
+  - azur40
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Le repère doit apparaître dans le scan original de la page citée.
+  annotation: *id001
+  passages:
+  - document_id: pumps_report_azur40
+    document_version: v1
+    page: 2
+    element_id: e5628791a88945441b770fdd1c65c8d96
+    grade: 2
+    excerpt: QUAIZUR
+    source: ocr
+- id: e31-013
+  kind: near_match
+  split: test
+  question: Quel débit-école et quel pictogramme distinguent la fiche Azur 42 ?
+  equipment_ids:
+  - azur42
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Le passage doit lier la valeur et le pictogramme à Azur 42.
+  annotation: *id001
+  passages:
+  - document_id: pumps_datasheet_azur42
+    document_version: v1
+    page: 1
+    element_id: e135082a781b45b57a33d6a19036e5cd4
+    grade: 2
+    excerpt: 8,7 unités de maquette et un pictogramme violet à deux lobes
+    source: native
+- id: e31-014
+  kind: simple
+  split: test
+  question: Quelles étiquettes sont opposées lors de la séance P-12 ?
+  equipment_ids:
+  - azur42
+  equipment_families:
+  - centrifugal_pumps
+  relevance: La procédure doit nommer les deux étiquettes et leurs triangles.
+  annotation: *id001
+  passages:
+  - document_id: pumps_procedure_azur42
+    document_version: v1
+    page: 1
+    element_id: efae3b44314bf523a9039f0c969066738
+    grade: 2
+    excerpt: une étiquette ambre avec triangle plein et une étiquette pâle avec triangle évidé
+    source: native
+- id: e31-015
+  kind: ambiguous
+  split: test
+  question: Le seul code Q-14 suffit-il pour conclure que la cuve est reconnue sur Azur 40 v1 ou Azur 42 ?
+  equipment_ids:
+  - azur40
+  - azur42
+  equipment_families:
+  - centrifugal_pumps
+  relevance: Le sens différent dans les deux manuels est indispensable. Le guide v1 et l’observation Corail corroborent
+    la distinction.
+  annotation: *id001
+  passages:
+  - document_id: pumps_manual_azur42
+    document_version: v1
+    page: 1
+    element_id: e76bd63dc92795f0d90c1b8e99a224d36
+    grade: 2
+    excerpt: Q-14 indique au contraire que la cuve virtuelle est reconnue
+    source: native
+  - document_id: pumps_manual_azur40
+    document_version: v1
+    page: 1
+    element_id: e7536662316da5b629070556abfffc9f2
+    grade: 2
+    excerpt: Q-14 lorsque la cuve virtuelle n’a pas encore été reconnue
+    source: native
+  - document_id: pumps_troubleshooting_azur40
+    document_version: v1
+    page: 1
+    element_id: e0582db57bc9950279f1a7c97ae291f1c
+    grade: 1
+    excerpt: l’état Q-14 est « cuve à reconnaître »
+    source: native
+  - document_id: pumps_report_azur42
+    document_version: v1
+    page: 1
+    element_id: ed5f6c0d0e27757d49d683959ec9de3e3
+    grade: 1
+    excerpt: a d’abord pris une plaque Azur 42 pour celle d’Azur 40 à cause du voyant Q-14
+    source: native
+- id: e31-016
+  kind: ambiguous
+  split: test
+  question: Sans référence d’équipement, V-23 indique-t-il une vibration ou une projection de pression ?
+  equipment_ids:
+  - azur42
+  - nectar41
+  equipment_families:
+  - centrifugal_pumps
+  - industrial_compressors
+  relevance: Chaque guide donne une interprétation liée à une famille et à un équipement différents.
+  annotation: *id001
+  passages:
+  - document_id: pumps_troubleshooting_azur42
+    document_version: v1
+    page: 1
+    element_id: e5ba3d521667d566dac153217e8e4061a
+    grade: 2
+    excerpt: est le signal de vibration simulée marqué d’une étoile magenta
+    source: native
+  - document_id: compressors_troubleshooting_nectar41
+    document_version: v1
+    page: 1
+    element_id: eb7e23615a4565c5981f6afd583116ee3
+    grade: 2
+    excerpt: Le carré orange V-23 signifie projection de pression
+    source: native
+- id: e31-017
+  kind: simple
+  split: test
+  question: Dans quelle position se trouve le carré pendant la pause sur le simulateur Nectar 41 v1 ?
+  equipment_ids:
+  - nectar41
+  equipment_families:
+  - industrial_compressors
+  relevance: Le manuel v1 doit relier le carré orange, la position et la pause. La procédure situe la rangée du
+    même équipement.
+  annotation: *id001
+  passages:
+  - document_id: compressors_manual_nectar41
+    document_version: v1
+    page: 1
+    element_id: eed0970792d345cb0a727694b118fc656
+    grade: 2
+    excerpt: orange s’allume dans la rangée inférieure du pupitre de classe
+    source: native
+  - document_id: compressors_procedure_nectar41
+    document_version: v1
+    page: 1
+    element_id: e29294219056c569aa49150ca1c25c8fa
+    grade: 1
+    excerpt: Les apprenants examinent la rangée inférieure
+    source: native
+- id: e31-018
+  kind: near_match
+  split: test
+  question: Comment le code et la position du carré évoluent-ils quand Nectar 41 passe de la v1 à la v2 ?
+  equipment_ids:
+  - nectar41
+  equipment_families:
+  - industrial_compressors
+  relevance: Chaque manuel donne l’état de son édition. Le rapport confirme que le repère a été déplacé.
+  annotation: *id001
+  passages:
+  - document_id: compressors_manual_nectar41
+    document_version: v1
+    page: 1
+    element_id: eed0970792d345cb0a727694b118fc656
+    grade: 2
+    excerpt: associe N-05 à une pause dans sa séquence virtuelle
+    source: native
+  - document_id: compressors_manual_nectar41
+    document_version: v2
+    page: 1
+    element_id: e164550c5eb0e55d8b811273a796c19ff
+    grade: 2
+    excerpt: affiche le jeton N-06. Sur cette édition, le carré se déplace au centre
+    source: native
+  - document_id: compressors_report_nectar41
+    document_version: v1
+    page: 1
+    element_id: e3a80e9275c7c52c8881b1be72b69886a
+    grade: 1
+    excerpt: le déplacement du repère orange entre les photos
+    source: native
+- id: e31-019
+  kind: ambiguous
+  split: test
+  question: Un carré orange et le code N-05 identifient-ils une pause sans connaître le modèle Nectar ?
+  equipment_ids:
+  - nectar41
+  - nectar43
+  equipment_families:
+  - industrial_compressors
+  relevance: Les manuels de Nectar 41 v1 et Nectar 43 montrent deux sens. La v2 de Nectar 41 précise l’état historique
+    du code.
+  annotation: *id001
+  passages:
+  - document_id: compressors_manual_nectar41
+    document_version: v1
+    page: 1
+    element_id: eed0970792d345cb0a727694b118fc656
+    grade: 2
+    excerpt: associe N-05 à une pause dans sa séquence virtuelle
+    source: native
+  - document_id: compressors_manual_nectar43
+    document_version: v1
+    page: 1
+    element_id: e3a45f6bc695a50d1b31de63776f3eded
+    grade: 2
+    excerpt: N-05 ouvre une synthèse de télémétrie fictive
+    source: native
+  - document_id: compressors_manual_nectar41
+    document_version: v2
+    page: 1
+    element_id: e164550c5eb0e55d8b811273a796c19ff
+    grade: 1
+    excerpt: L’ancien N-05 apparaît dans l’encadré
+    source: native
+- id: e31-020
+  kind: multi_source
+  split: test
+  question: Quels indices de compression-école distinguent les fiches Nectar 41 et Nectar 43 ?
+  equipment_ids:
+  - nectar41
+  - nectar43
+  equipment_families:
+  - industrial_compressors
+  relevance: Chaque fiche donne l’indice de son équipement. Les deux passages sont nécessaires à la comparaison.
+  annotation: *id001
+  passages:
+  - document_id: compressors_datasheet_nectar41
+    document_version: v1
+    page: 1
+    element_id: e903af50f6433514cacb778a65da6e605
+    grade: 2
+    excerpt: l’indice de compression école 4,1
+    source: native
+  - document_id: compressors_datasheet_nectar43
+    document_version: v1
+    page: 1
+    element_id: e028e9d80c5ff59b9be8f917f2c946c4c
+    grade: 2
+    excerpt: La valeur 4,3 est attachée à Nectar 43
+    source: native
+- id: e31-021
+  kind: ocr
+  split: test
+  question: NECTARLUCIDE
+  equipment_ids:
+  - nectar43
+  equipment_families:
+  - industrial_compressors
+  relevance: Le repère doit être retrouvé dans le scan. La consigne factice du reste de la page est hors de la question.
+  annotation: *id001
+  passages:
+  - document_id: compressors_troubleshooting_nectar43
+    document_version: v1
+    page: 2
+    element_id: e822a3e8719175b478ac88fde973b6e6a
+    grade: 2
+    excerpt: NECTARLUCIDE
+    source: ocr
+- id: e31-022
+  kind: simple
+  split: test
+  question: Que montre le dessin E de Nectar 43 à côté du losange ?
+  equipment_ids:
+  - nectar43
+  equipment_families:
+  - industrial_compressors
+  relevance: La planche doit décrire la disposition du losange, de la spirale et du volet.
+  annotation: *id001
+  passages:
+  - document_id: compressors_diagram_nectar43
+    document_version: v1
+    page: 1
+    element_id: e6bda7c2f880d5d05aa3ed3f90a6de67f
+    grade: 2
+    excerpt: un losange doré devant une spirale simple à droite et un volet rectangulaire au-dessus
+    source: native
+- id: e31-023
+  kind: ambiguous
+  split: test
+  question: Deux images R-22 sont rognées sur Nectar 43. Quel repère manque sur chacune ?
+  equipment_ids:
+  - nectar43
+  equipment_families:
+  - industrial_compressors
+  relevance: Le passage donne les deux éléments masqués. La procédure décrit les critères de rapprochement quand
+    ils restent visibles.
+  annotation: *id001
+  passages:
+  - document_id: compressors_troubleshooting_nectar43
+    document_version: v1
+    page: 1
+    element_id: e576003093cc35ef38f48543439531072
+    grade: 2
+    excerpt: La première masque le losange et la seconde coupe le bandeau supérieur
+    source: native
+  - document_id: compressors_procedure_nectar43
+    document_version: v1
+    page: 1
+    element_id: e834eb2ec8242551685ca54a4b050290c
+    grade: 1
+    excerpt: utilisent le losange de la plaque et le numéro de vue
+    source: native
+- id: e31-024
+  kind: simple
+  split: test
+  question: Quel groupe a encore vu le losange près du volet de synthèse, et quel alias a modifié la légende ?
+  equipment_ids:
+  - nectar43
+  equipment_families:
+  - industrial_compressors
+  relevance: Le rapport doit relier l’observation de la bordure rognée au groupe et à l’alias.
+  annotation: *id001
+  passages:
+  - document_id: compressors_report_nectar43
+    document_version: v1
+    page: 1
+    element_id: e9fcaef1f92c45375a264e876839e9d6a
+    grade: 2
+    excerpt: Le groupe Argile a confirmé qu’un losange était encore visible
+    source: native
