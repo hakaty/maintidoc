@@ -1,0 +1,178 @@
+# document_id version page, puis catégorie|type de nœud|indices de réponse séparés par ;|question
+@ compressors_datasheet_silex70 v1 1
+technical|text|sept cases|Combien de divisions la fenêtre du feuillet Silex comporte-t-elle dans la maquette ?
+figure|text|encadrement gris à pan coupé;biseau|Comment reconnaître le contour de la fenêtre sur le feuillet de données Silex 70 ?
+documentation|text|Silex-atelier|Quel ancien nom de Silex 70 pourrait encore figurer dans le registre ?
+table|table_row|Indice 7|Quelle entrée du tableau Silex 70 apparaît dans la colonne du repère du nombre de cases ?
+@ compressors_diagram_silex70 v1 1
+figure|text|trois traits parallèles|Sur la planche F, quels traits sont dessinés à l’intérieur du grand cadre ?
+figure|text|rangée de petits repères|Quel élément graphique représente la fenêtre à cases sur la planche F ?
+documentation|text|association image-légende|À quel exercice le cartouche de la figure F rattache-t-il les formes de la planche ?
+table|table_row|Grille grise|Quel libellé court accompagne la figure F dans le tableau Silex ?
+@ compressors_procedure_silex70 v1 1
+procedure|text|quatre histogrammes|Combien de graphiques le relevé S-37 demande-t-il de lire ?
+technical|text|unités imaginaires|Les unités annotées sur le manomètre pédagogique Silex proviennent-elles d’une unité industrielle ?
+procedure|text|légendes imprimées et le résumé|Quels deux supports comparent les élèves lors de l’activité Silex 70 ?
+table|table_row|Fenêtre quadrillée|Quelle désignation figure sur la ligne de la carte S-37 ?
+@ compressors_report_silex70 v1 1
+symptom|text|reflet sur le bord gris|Quel artefact gênait l’interprétation du premier cliché dans le rapport Silex 70 ?
+figure|text|repérer le biseau|Qu’a rendu visible la seconde prise Silex sans conclure sur les cases manquantes ?
+documentation|text|groupe Chardon|Quelle équipe de classe a fourni le relevé des cases visibles sur Silex ?
+table|table_row|Capture reprise|Quel résultat est consigné pour l’intervention-école J-70 ?
+@ compressors_report_silex70 v1 2
+ocr|text|Fennec-8|Quel pseudonyme est lisible sur l’annexe numérisée du rapport d’image Silex ?
+@ compressors_troubleshooting_silex70 v1 1
+alarm|text|zone d’ombre|À quelle anomalie fictive correspond le jeton L-18 du carnet Silex 70 ?
+symptom|text|bord biseauté est intact|Comment reconnaître la planche vers laquelle renvoie le carnet des zones d’ombre ?
+documentation|text|référence de série|Quelle information faut-il conserver pour départager les légendes incompatibles du carnet Silex ?
+@ pumps_datasheet_brume90 v1 1
+technical|text|fenêtre rectangulaire|Quelle forme a l’ouverture d’affichage sur la fiche Brume 90 ?
+figure|text|anneau vert|Quel pictogramme circulaire figure dans le gabarit Brume 90 ?
+documentation|text|série des Quais;de l’Observatoire|Quelles séries le relevé de provenance Brume 90 distingue-t-il ?
+table|table_row|Échelle du banc|Pour l’indice 12, quel est l’intitulé de la valeur sur la fiche Brume ?
+@ pumps_diagram_brume90 v1 1
+figure|text|grille de quatre cases|Combien de cases le croquis en coupe Brume représente-t-il sous la silhouette ?
+figure|text|zone de l’anneau est hachurée|Quelle convention graphique aide à distinguer une vue partielle d’un défaut d’affichage sur Brume ?
+table|table_row|Figure C|Quel renvoi de figure correspond à la ligne de l’anneau vert sur cette planche ?
+@ pumps_procedure_brume90 v1 1
+procedure|text|vue de la façade et un croquis|Quels documents sont rassemblés dans le bordereau de Brume 90 ?
+procedure|text|consigner leur numéro|Après avoir apparié les légendes Brume 90, quelle information les élèves inscrivent-ils ?
+documentation|text|citations des sources|Quel élément du travail documentaire compte dans les scores du groupe Brume ?
+table|table_row|Folio P-31|Quelle référence porte la ligne du bordereau de Brume 90 ?
+@ pumps_report_brume90 v1 1
+documentation|text|groupe Tilleul|Quel collectif a déposé l’observation sur la grille de Brume ?
+symptom|text|trop sombre|Quel défaut affectait la première image de la grille Brume 90 ?
+procedure|text|nouvelle photo éclaircie|Quelle pièce a été ajoutée au dossier pour améliorer la visibilité de la grille Brume ?
+table|table_row|Intervention-école I-59|Quel identifiant d’intervention documente l’image sombre sur Brume ?
+@ pumps_troubleshooting_brume90 v1 1
+symptom|text|captures volontairement floues|Quel type de captures le guide des écarts Brume 90 décrit-il en ouverture ?
+documentation|text|deux commentaires|Sous quelle forme le carnet Brume conserve-t-il les interprétations divergentes ?
+table|table_row|Brouillage documentaire|Quel libellé le tableau Brume associe-t-il au jeton du dossier RÉCIF ?
+@ pumps_troubleshooting_brume90 v1 2
+ocr|text|RÉCIF|Quel nom de repère pédagogique local figure dans la dernière ligne du scan Brume 90 ?
+@ pumps_datasheet_azur40 v1 1
+technical|text|trois lobes|Combien de lobes possède la roue bleue sur la carte de caractéristiques Azur 40 ?
+flow|text|dépourvues d’unité industrielle|Comment interpréter les unités données pour le débit sur la fiche Azur 40 ?
+documentation|text|Azur 42|Quelle série voisine la fiche Azur 40 invite-t-elle à comparer ?
+table|table_row|Index 8,4|Quel index la ligne de débit école porte-t-elle sur la fiche Azur 40 ?
+@ pumps_datasheet_azur42 v1 1
+technical|text|violet à deux lobes|Quelle couleur et quelle forme de roue annoter sur la fiche Azur 42 ?
+documentation|text|AZ-42-ÉCOLE|Quel identifiant fictif est associé à cette variante dans les notes Azur 42 ?
+table|table_row|Index 8,7|Quelle cellule de repérage figure à gauche de la mention débit école sur la fiche 42 ?
+@ pumps_diagram_azur40 v1 1
+figure|text|collecteur bleu à gauche|De quel côté de la figure A faut-il lire le collecteur bleu ?
+figure|text|roue à trois lobes au milieu|Quel organe dessiné se situe au milieu de la figure A ?
+figure|text|trois flèches horizontales|Comment la planche du circuit bleu matérialise-t-elle le sens de lecture ?
+table|table_row|Trajet circulaire|Quel intitulé est associé à la figure A dans la table de la planche ?
+@ pumps_diagram_azur42 v1 1
+figure|text|deux triangles violets|Quels éléments graphiques entourent la fenêtre de lecture sur la planche B ?
+figure|text|cadre rectangulaire|Vers quelle forme la flèche de la planche B dirige-t-elle le regard ?
+documentation|text|de gauche à droite|Dans quel ordre sont numérotées les zones de cette légende Azur 42 ?
+table|table_row|Double triangle violet|Quel nom le tableau de la planche attribue-t-il à la figure B ?
+@ pumps_manual_azur40 v1 1
+documentation|text|banc des Quais|Sur quel banc se déroule la démonstration du manuel Azur 40 v1 ?
+figure|text|trois points bleus|Avec quels repères est marquée la courbe nominale sur le banc Azur 40 v1 ?
+revision|text|encoche carrée|Quelle découpe permet d’identifier la plaque Azur 40 de première édition ?
+table|table_row|Circuit bleu|Quel libellé apparaît sur la ligne Q-14 du livret Azur 40 v1 ?
+@ pumps_manual_azur40 v2 1
+figure|text|losange bleu|Quel symbole est dessiné à côté du texte sur le gabarit révisé Azur 40 ?
+revision|text|valide pour la v1;valides pour la v1|Que précise l’édition révisée à propos de la validité des anciennes fiches Q-14 ?
+revision|text|numéro de l’exercice|Quelle donnée demander quand le voyant Azur 40 ne suffit pas à reconnaître l’édition ?
+table|table_row|Écran révisé|Quel libellé la ligne Q-17 porte-t-elle dans le tableau du livret v2 ?
+@ pumps_manual_azur42 v1 1
+technical|text|deux encoches triangulaires|Quelles encoches le livret attribue-t-il à la plaque Azur 42 ?
+figure|text|sous forme de segments|Comment le niveau est-il représenté sur la maquette dans le livret 42 ?
+table|table_row|Cuve reconnue|Quelle indication figure dans la cellule associée au repère Q-14 du livret Azur 42 ?
+@ pumps_procedure_azur40 v1 1
+procedure|text|trois captures numérotées|Que faut-il comparer avant de renseigner la carte P-08 ?
+procedure|text|référence de la plaque fictive|Quelle référence relève-t-on dans le volet central du relevé à blanc ?
+procedure|text|volet gauche la position de l’index|Dans quel volet consigne-t-on la position de l’index sur la carte Azur 40 ?
+symptom|text|donnée manquante|Comment enregistrer une capture incomplète lors de la séance P-08 ?
+table|table_row|Fiche gravée|Quel intitulé correspond à la ligne de la carte P-08 ?
+@ pumps_procedure_azur42 v1 1
+procedure|text|attribuent un code|Que doivent faire les binômes pour chaque repère lisible après avoir annoté les photos Azur 42 ?
+documentation|text|ticket fictif|Quel support d’exemple est déjà fourni dans la séance de revue des étiquettes ?
+symptom|text|demander une autre vue|Que préconisent les notes si une étiquette du banc Azur 42 est masquée ?
+table|table_row|Étiquette ambre|Quel nom figure dans la cellule de droite de la carte P-12 ?
+@ pumps_report_azur40 v1 1
+symptom|text|légende bleue décalée|Quel problème le journal Alizé signale-t-il dans la galerie Azur 40 ?
+procedure|text|captures 3 et 4|Quelles prises ont été comparées avant la correction du classeur Azur 40 ?
+documentation|text|Loutre-7|À quel alias le journal attribue-t-il l’entrée corrigée sur Azur 40 ?
+table|table_row|Intervention-école I-41|Quel numéro d’intervention accompagne la légende corrigée du journal Alizé ?
+@ pumps_report_azur40 v1 2
+ocr|text|banc pédagogique des Quais|Quelle provenance est imprimée en bas de la capture administrative numérisée d’Alizé ?
+@ pumps_report_azur42 v1 1
+documentation|text|groupe Corail|Qui a documenté la confusion de plaque dans le compte rendu Azur 42 ?
+symptom|text|seconde capture a révélé les deux encoches|Qu’a révélé la prise suivante après l’erreur d’identification d’Azur 42 ?
+documentation|text|Castor-3|Quel alias trouve-t-on dans le compte rendu de débriefing Azur 42 ?
+table|table_row|Intervention-école I-42|Quel identifiant est inscrit sur la ligne plaque lisible ?
+@ pumps_troubleshooting_azur40 v1 1
+symptom|text|deux cartes photographiques|Combien de cartes du carnet Azur 40 montrent une icône bleue presque identique ?
+documentation|text|deux colonnes séparées|Comment le carnet organise-t-il le code et les lectures proposées ?
+table|table_row|Cuve virtuelle|Quel libellé figure dans le tableau du carnet Azur 40 à côté de Q-14 ?
+@ pumps_troubleshooting_azur42 v1 1
+figure|text|étoile magenta|Quel marqueur graphique accompagne le signal simulé dans l’atlas Azur 42 ?
+symptom|text|deux crêtes espacées|Quelle allure a le graphe virtuel au moment de l’événement Azur 42 ?
+pressure|text|projection de pression|Quel état du compresseur est mentionné à titre de comparaison dans l’atlas de la pompe Azur 42 ?
+table|table_row|Vibration fictive|Quel libellé la table de l’atlas Azur 42 donne-t-elle à V-23 ?
+@ compressors_datasheet_nectar41 v1 1
+technical|text|double spirale orange|Quel pictogramme est associé à l’indice dans l’inventaire Nectar 41 ?
+documentation|text|registre d’équipements inventés|Quelle source sert à établir la fiche pédagogique Nectar 41 ?
+table|table_row|Indice 4,1|Quel repère accompagne la ligne de compression école sur la fiche 41 ?
+@ compressors_datasheet_nectar43 v1 1
+technical|text|spirale simple et un losange|Quels deux signes sont associés à l’indice sur la maquette Nectar 43 ?
+documentation|text|grille de comparaison|Quel support utilise cette fiche comme référence pour des équipements voisins ?
+table|table_row|Indice 4,3|Quelle valeur est imprimée dans la cellule de gauche de la ligne compression école du Nectar 43 ?
+@ compressors_diagram_nectar41 v1 1
+figure|text|deux anneaux orange|Combien d’anneaux décrit la figure D, et de quelle couleur ?
+figure|text|carré en bas du cadre|Où est placé le carré sur le schéma de la double spirale ?
+figure|text|flèche pointillée|Quel tracé relie la plaque fictive et le cadre inférieur dans la figure D ?
+table|table_row|Spirale orange|Quel libellé court est attribué à la figure D dans le tableau ?
+@ compressors_diagram_nectar43 v1 1
+figure|text|volet rectangulaire au-dessus|Quelle forme est située au-dessus de la spirale sur le schéma Nectar 43 ?
+figure|text|deux petits points de couleur|Quels repères secondaires guident la lecture sur la planche E ?
+documentation|text|Nectar 41|De quelles captures la planche E aide-t-elle à différencier celles de Nectar 43 ?
+table|table_row|Losange doré|Quelle description est associée à la figure E dans le tableau ?
+@ compressors_manual_nectar41 v1 1
+documentation|text|reconnaissance des vues|Avec la lecture de la plaque, quel autre exercice accompagne le livret Nectar 41 v1 ?
+revision|text|séquence virtuelle|À quel type de séquence le livret de première édition rattache-t-il la pause affichée ?
+table|table_row|Pause simulée|Quel libellé apparaît dans le tableau du simulateur v1 en regard de N-05 ?
+@ compressors_manual_nectar41 v2 1
+revision|text|lecture suspendue|Comment la version 2 renomme-t-elle l’état appelé auparavant pause ?
+figure|text|centre du bandeau|Vers quelle position le carré est-il déplacé sur le panneau Nectar 41 révisé ?
+documentation|text|encadré historique|Dans quelle partie du livret v2 l’ancien N-05 reste-t-il visible ?
+table|table_row|Jeton N-06|Quel jeton la ligne lecture suspendue indique-t-elle sur le panneau v2 ?
+@ compressors_manual_nectar43 v1 1
+figure|text|volet supérieur|Dans quelle partie du panneau Nectar 43 se trouve le pictogramme carré orange ?
+figure|text|losange gravé près du nom|Quel détail gravé permet de distinguer la vue Nectar 43 ?
+table|table_row|Affichage de synthèse|Quel libellé la table du parcours Nectar 43 associe-t-elle à N-05 ?
+@ compressors_procedure_nectar41 v1 1
+procedure|text|trois angles|Depuis combien d’angles la même façade est-elle photographiée dans la séance S-15 ?
+procedure|text|tableau du classeur|Où inscrire le marqueur identifié lors de la séance de classement Nectar 41 ?
+symptom|text|des vues est inversée|Quel piège visuel doit être signalé dans le compte rendu de S-15 ?
+table|table_row|Marque de rangée|Quel intitulé est porté en face de la carte S-15 ?
+@ compressors_procedure_nectar43 v1 1
+procedure|text|numéro de vue|Avec le losange de la plaque, quelle information sert à associer correctement les photos Nectar 43 ?
+documentation|text|grille de rapprochement|Quel outil documentaire est publié avec les légendes de Nectar 43 ?
+symptom|text|cadres orange de tailles voisines|Quelle ressemblance peut rendre les vues Nectar 43 difficiles à départager ?
+table|table_row|Carte S-21|Quelle carte porte le repère bord orange dans la procédure Nectar 43 ?
+@ compressors_report_nectar41 v1 1
+documentation|text|groupe fictif Quartz|Quel groupe a confronté les deux éditions du pupitre Nectar 41 ?
+figure|text|déplacement du repère orange|Quel changement d’aspect entre les prises a été archivé dans le journal Quartz ?
+documentation|text|Merle-4|Quel pseudonyme est cité dans le journal de séance Nectar 41 ?
+table|table_row|Intervention-école J-21|Sous quel numéro est consigné le repère orange déplacé ?
+@ compressors_report_nectar43 v1 1
+symptom|text|bordure rognée|Quel défaut de cadrage subsistait dans l’observation de classe Nectar 43 ?
+documentation|text|Grive-2|Quel alias est mentionné pour la mise à jour dans l’observation Nectar 43 ?
+documentation|text|panneau Nectar 41|Avec quel panneau le groupe hésitait-il selon la fiche annexe Nectar 43 ?
+table|table_row|Intervention-école J-23|À quel numéro de fiche est attachée la confirmation du losange ?
+@ compressors_troubleshooting_nectar41 v1 1
+pressure|text|projection de pression|Quelle indication relative à la pression le guide Nectar 41 rattache-t-il au carré V-23 ?
+figure|text|carré orange|Quel dessin accompagne la projection de pression dans le tableau des voyants Nectar 41 ?
+documentation|text|hypotheses concurrentes|Comment le guide présente-t-il les interprétations quand le type d’équipement est absent ?
+table|table_row|V-23|Quel code figure dans la cellule de gauche de la ligne projection de pression ?
+@ compressors_troubleshooting_nectar43 v1 1
+symptom|text|panneau de carton|Sur quel type de support pédagogique repose l’exemple des captures Nectar 43 ?
+documentation|text|citer la source de chaque lecture|Quelle trace doit accompagner chaque interprétation avant de demander une nouvelle vue ?
+technical|text|deux images rognées|Quel est le nombre d’images incomplètes étudiées dans la fiche Nectar 43 ?
+table|table_row|Cadre rogné|Quel libellé accompagne le jeton R-22 dans le tableau Nectar 43 ?

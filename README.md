@@ -230,6 +230,36 @@ reranker. Les **41 tests ciblés** ont réussi. Le
 [rapport E3.1](docs/E3_1_REPORT.md) présente la séparation des ensembles,
 le modèle recommandé et les limites du pilote.
 
+## E3.2 — Dataset candidat du reranker
+
+**Partiellement terminée, en attente de revue humaine.** La recherche hybride
+M10 a fourni **1 076 triplets candidats** pour 138 questions ancrées dans les
+PDF. Les négatifs proviennent de candidats proches, comme une autre révision,
+un autre modèle ou un tableau apparenté. Les frontières documentaires E3.1
+donnent 95 triplets train, 90 validation et 891 test.
+
+![Construction réelle des candidats par la recherche hybride M10](docs/screenshots/e32-construction.png)
+
+![Statistiques par ensemble, famille et statut de revue](docs/screenshots/e32-statistiques.png)
+
+Les contrôles automatiques ont validé les références et la séparation. Les
+**1 076 triplets restent en attente, zéro a été accepté par une personne**.
+Le [guide de revue](docs/RERANKER_DATASET.md) décrit le CSV et les décisions.
+
+![Triplet candidat réel avec document, version, page et élément](docs/screenshots/e32-triplet.png)
+
+![Aperçu de la revue locale des deux passages et de leurs sources](docs/screenshots/e32-revue.png)
+
+![Contrôles de doublons, de fuites et de reproductibilité](docs/screenshots/e32-controles.png)
+
+![Résultat réel de la suite pytest E3.2](docs/screenshots/e32-tests.png)
+
+La suite complète a donné **528 réussites, zéro échec et zéro test ignoré**.
+Ruff et `git diff --check` ont réussi.
+
+Voir le [rapport E3.2](docs/E3_2_REPORT.md) pour les tests, les limites du
+corpus et les validations restantes avant l’entraînement.
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -251,7 +281,7 @@ le modèle recommandé et les limites du pilote.
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | [E3.1, préparation et référence du reranker](docs/E3_1_REPORT.md). |
+| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2, candidats en attente de revue](docs/E3_2_REPORT.md). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I

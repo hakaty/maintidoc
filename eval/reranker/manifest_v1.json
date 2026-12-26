@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "seed": 20261226,
+  "source_commit": "d39db186739c2f4f0ce498276196423d089dada9",
+  "implementation_sha256": {
+    "__init__.py": "ca999df133ba9a9265e42f325ebcd2b375a57e6f3debdd3d0bb4b77a1351c930",
+    "build_dataset.py": "5d464f03a82c0aaa1ac14a22b5958e522a7a637702ac84b5aa6b01fc693467f9",
+    "dataset_schema.py": "6bb5245261f524205d58085d391a7fd7284d3e88fa23b75c240421eb3363ead0",
+    "mine_hard_negatives.py": "d7ba7fd91cca1594cc01cbe2594219652f47a0fcb509b0a9d9bf01170439feb7",
+    "review_dataset.py": "741ec28f3ee2bdfed629afd1f9579e8eb44c4f013e70d54d7d57f5942f187b46",
+    "validate_dataset.py": "45c6d38e3994861bc2dea470b0e0df5388140ca1426ad8381dac527ffe2018aa"
+  },
+  "fingerprints": {
+    "questions": "f54e6a385c00e71df600ae9f873457a81740441646e957ac0ddc08446d4baf9d",
+    "corpus_manifest": "515fc1e6f37f20517360dbcc65ac48025cff6d019598f23f1533a2ff5c7e9b13",
+    "e31_gold": "19663ae8b72c2c0df118eabc8aaa3fbf30df9264cda6733d97d7a53428bf324f",
+    "e31_baseline": "e8db265b73a48cf3b55ad459e7a847b21b8b2fd713dd8790d649e07f970e45db",
+    "index": "6061dc73e2b917e19d1a15a77338799da115f843cd9db100cf4541eef61d7581",
+    "candidates": "3eb89dd8f2a8e59404f3db5204513d5d272220e257a9be2005ff14b42bad02ca",
+    "false_negative_queue": "2998ae3d5f4ad00732d08fb8d88a6ed1980fe8245ac034a1c646d3f0edc504ab"
+  },
+  "models": {
+    "embedding": "BAAI/bge-m3",
+    "device": "cpu",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "index_profile": {
+      "pipeline_version": 1,
+      "embedding_model": "BAAI/bge-m3",
+      "embedding_dim": 1024,
+      "embedding_max_length": 1024,
+      "clip_model": "MobileCLIP-S2",
+      "clip_pretrained": "datacompdr",
+      "clip_dim": 512,
+      "hybrid": true,
+      "text_search_config": "french"
+    }
+  },
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.22.1",
+    "PyMuPDF": "2.0",
+    "llama-index-vector-stores-postgres": "0.9.0"
+  },
+  "retrieval": {
+    "mode": "hybrid",
+    "fetch_k": 48,
+    "per_question": 9
+  },
+  "split_equipment": {
+    "silex70": "train",
+    "brume90": "validation",
+    "azur40": "test",
+    "azur42": "test",
+    "nectar41": "test",
+    "nectar43": "test"
+  },
+  "questions_authored": 138,
+  "corpus_editions": 36,
+  "corpus_candidate_nodes": 116,
+  "mining": {
+    "exclusions": {
+      "possible_false_negative": 323,
+      "positive_itself": 138,
+      "same_negative_page": 1660,
+      "cross_split_duplicate_passage": 110,
+      "instruction_in_source": 44
+    },
+    "quarantined_passages": 4,
+    "questions_with_possible_false_negatives": 137
+  },
+  "statistics": {
+    "validated": 1076,
+    "questions": 138,
+    "by_split": {
+      "train": 95,
+      "validation": 90,
+      "test": 891
+    },
+    "by_family": {
+      "industrial_compressors": 527,
+      "centrifugal_pumps": 549
+    },
+    "by_category": {
+      "technical": 69,
+      "figure": 204,
+      "documentation": 227,
+      "table": 277,
+      "procedure": 97,
+      "symptom": 108,
+      "ocr": 17,
+      "alarm": 5,
+      "flow": 9,
+      "revision": 45,
+      "pressure": 18
+    },
+    "by_negative_type": {
+      "adjacent_evidence": 270,
+      "related_table": 198,
+      "related_ocr_or_figure": 53,
+      "other_model": 319,
+      "other_family": 221,
+      "other_revision": 15
+    },
+    "by_status": {
+      "pending": 1076,
+      "accepted": 0,
+      "rejected": 0,
+      "needs_correction": 0
+    },
+    "checks": {
+      "exact_duplicates": 0,
+      "near_duplicate_questions": 0,
+      "near_duplicate_passages_across_splits": 0,
+      "cross_split_leaks": 0
+    }
+  },
+  "candidate_target_met": true,
+  "human_validation_complete": false
+}
