@@ -1,5 +1,34 @@
 # Dataset de candidats du reranker
 
+## Revue locale du lot équilibré
+
+Depuis la racine de MaintiDoc sous PowerShell, lancer Streamlit sur la boucle locale. Le lot utilisé pour la revue est `exports/e32-fix/candidates.jsonl`. La revue n’a besoin ni de PostgreSQL ni d’Ollama lorsque le fichier existe.
+
+```powershell
+Set-Location C:\Users\user\Desktop\maintidoc\maintidoc
+.\.venv\Scripts\python.exe -m streamlit run eval/reranker/review_app.py --server.address 127.0.0.1 --server.port 8512 -- --dataset exports/e32-fix/candidates.jsonl --state exports/e32-fix/review.sqlite3
+```
+
+Ouvrir http://127.0.0.1:8512. Choisir l’ensemble et le statut dans la barre latérale. Vérifier les deux passages et leurs pages. Saisir son nom ou code de relecteur et cliquer sur **Accepter**, **Refuser** ou **Corriger**. Motiver un refus ou une correction. Le clic enregistre la décision et mémorise le prochain triplet. Pour reprendre après arrêt, relancer la même commande avec le même fichier SQLite.
+
+Dans **Exporter**, télécharger le JSONL des triplets acceptés ou le CSV complet des décisions. Le JSONL accepté est indisponible tant que personne n’a accepté de triplet. Le CSV peut servir de trace de revue et conserver les motifs. Garder le JSONL candidat et le fichier SQLite ensemble lors de la sauvegarde. Si le contenu d’un triplet change, sa décision antérieure ne s’applique plus.
+
+### Recréer le lot équilibré
+
+Conserver le fichier E3.2 initial intact. Configurer une **nouvelle base PostgreSQL dédiée** dans `DATABASE_URL`, les poids BGE-M3 existants et `CORPUS_TESSDATA` si nécessaire. La restauration suivante lit l’archive M10 et ajoute seulement les nouvelles fiches. Utiliser des chemins et un schéma neufs. Dans l’exemple, l’archive à fournir est `exports/m10-final-e38adf6e12/corpus.zip`.
+
+```powershell
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+$env:CORPUS_TESSDATA = (Resolve-Path 'data/corpus/runtime/tessdata').Path
+python -m eval.reranker.balance_dataset --schema maintidoc_corpus_evale32fix --root exports/e32-fix-index --archive exports/m10-final-e38adf6e12/corpus.zip --initial exports/e32-final/candidates.jsonl --output exports/e32-fix
+python -m eval.reranker.validate_dataset --schema maintidoc_corpus_evale32fix --root exports/e32-fix-index --manifest exports/e32-fix/corpus.json --lot-manifest exports/e32-fix/manifest.json exports/e32-fix/candidates.jsonl
+```
+
+L’interface accepte aussi le lot initial en changeant `--dataset`. Utiliser un fichier d’état distinct si la revue des deux lots doit rester séparée. La section suivante conserve les commandes de la première réalisation.
+
+## Première réalisation
+
 Le lot E3.2 part des 36 PDF synthétiques M10 et des équipements déjà affectés dans E3.1. Les candidats sont destinés à la revue humaine. Le fichier produit par la construction porte seulement le statut `pending`.
 
 ## Construire et contrôler

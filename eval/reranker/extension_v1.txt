@@ -1,0 +1,78 @@
+# equipement|famille|ensemble|identifiant|type|titre
+# catégorie|ancre|question|fait imprimé
+@ lagon27|centrifugal_pumps|train|lagon27_flow|datasheet|Carte du banc de débit Lagon 27
+flow|6,2 jetons|Quelle est la valeur du palier bas sur le banc Lagon 27 ?|Le palier bas est fixé à 6,2 jetons de débit.
+flow|9,4 jetons|À combien correspond le palier haut Lagon 27 dans la simulation ?|Le palier haut correspond à 9,4 jetons.
+technical|cercle turquoise|Quel symbole identifie le palier bas de Lagon 27 ?|Un cercle turquoise identifie le palier bas.
+figure|barre hachurée|Comment le palier haut est-il dessiné sur la fiche Lagon 27 ?|Une barre hachurée représente le palier haut.
+documentation|colonne Delta|Dans quelle colonne Lagon 27 conserve-t-il l’écart entre ses paliers ?|La colonne Delta conserve l’écart entre les deux paliers.
+@ lagon27|centrifugal_pumps|train|lagon27_views|procedure|Procédure documentaire du banc Lagon 27
+procedure|vue G3|Quelle vue Lagon 27 faut-il consulter pour lire l’étiquette de retour ?|La vue G3 porte l’étiquette de retour.
+procedure|fiche Tango|Dans quel document reporter une étiquette de retour manquante ?|Une étiquette de retour manquante est reportée sur la fiche Tango.
+documentation|code INV-27|Quel code indique que la prise Lagon 27 est inversée ?|Le code INV-27 signale une prise inversée.
+figure|rectangle blanc|Quelle forme entoure la légende d’entrée sur cette procédure ?|Un rectangle blanc entoure la légende d’entrée.
+procedure|vue G8|Quelle image Lagon 27 doit être archivée après la vérification du cartouche ?|La vue G8 est archivée après la vérification du cartouche.
+@ lagon27|centrifugal_pumps|train|lagon27_alert|troubleshooting|Alertes de la maquette Lagon 27
+alarm|AQ-271|Quel code Lagon 27 signale une lecture hors repère ?|Une lecture hors repère déclenche le code AQ-271.
+alarm|AQ-273|Quel repère apparaît lorsque le relevé Lagon 27 est incomplet ?|Un relevé incomplet affiche AQ-273.
+symptom|ligne pointillée|Comment reconnaît-on la trace d’un capteur masqué sur Lagon 27 ?|Une ligne pointillée représente un capteur masqué.
+figure|triangle cyan|Quel pictogramme accompagne la trace Lagon 27 interrompue ?|Un triangle cyan accompagne la trace interrompue.
+documentation|registre Ardoise|Où trouver l’historique des interruptions de trace sur Lagon ?|Le registre Ardoise consigne les interruptions de trace.
+@ dune58|centrifugal_pumps|train|dune58_curve|datasheet|Fiche de lecture des courbes Dune 58
+flow|3,8 jetons|Quel débit fictif correspond au premier seuil Dune 58 ?|Le premier seuil vaut 3,8 jetons de débit.
+flow|7,6 jetons|Quelle valeur définit le second seuil Dune 58 ?|Le second seuil vaut 7,6 jetons de débit.
+technical|trois repères carrés|Combien de marques et de quelle forme portent l’axe de sortie Dune 58 ?|L’axe de sortie porte trois repères carrés.
+technical|marge de 0,3|Quelle tolérance de lecture la fiche Dune 58 donne-t-elle dans le simulateur ?|La fiche prévoit une marge de 0,3 jeton.
+figure|losange beige|Avec quel symbole la carte Dune 58 distingue-t-elle ses mesures recopiées ?|Un losange beige distingue les mesures recopiées.
+@ dune58|centrifugal_pumps|train|dune58_gallery|diagram|Galerie de lecture Dune 58
+figure|encoche double|Quelle découpe repère le bord supérieur sur la planche Dune 58 ?|Une encoche double repère le bord supérieur.
+figure|vignette H2|Dans quelle vignette apparaît la coupe de la conduite fictive Dune ?|La vignette H2 montre la coupe de la conduite fictive.
+documentation|lettre K|Quel marquage permet d’identifier la vue associée au coude droit ?|La lettre K identifie la vue du coude droit.
+procedure|angle de 35 degrés|Avec quel angle pédagogique la galerie montre-t-elle le cartouche latéral Dune ?|Un angle de 35 degrés expose le cartouche latéral.
+symptom|bande sable est effacée|Que devient le bandeau de la vue Dune qui illustre un défaut de reproduction ?|La bande sable est effacée sur la vue du défaut documentaire.
+@ cobalt52|industrial_compressors|train|cobalt52_pressure|datasheet|Échelle de pression fictive Cobalt 52
+pressure|2,1 crédits|Quelle est la valeur de référence au grade initial Cobalt 52 ?|Le grade initial Cobalt 52 correspond à 2,1 crédits de pression fictive.
+pressure|4,7 crédits|Quelle lecture signale le grade avancé du simulateur Cobalt 52 ?|Le grade avancé se lit 4,7 crédits.
+figure|anneau argenté|Quel visuel entoure le témoin du grade avancé ?|Un anneau argenté entoure le grade avancé.
+technical|graduation à six cases|Combien de cases composent l’échelle principale Cobalt 52 ?|La graduation à six cases forme l’échelle principale.
+documentation|colonne Aster|Sous quel en-tête apparaît la lecture issue de la source auxiliaire Cobalt ?|La colonne Aster contient la lecture auxiliaire.
+@ cobalt52|industrial_compressors|train|cobalt52_training|procedure|Table de rapprochement Cobalt 52
+procedure|carte M5|Quelle carte compare les valeurs des cadrans Cobalt avant archivage ?|La carte M5 permet de comparer les valeurs avant archivage.
+documentation|repère CV-9|Quel identifiant sert à retrouver la photo frontale Cobalt 52 ?|Le repère CV-9 identifie la photo frontale.
+symptom|coincée sous le cadre|Qu’est-il arrivé à la légende de réserve sur la prise Cobalt corrigée ?|La légende de réserve est coincée sous le cadre.
+procedure|fiche Mandoline|Dans quelle fiche saisir une photo Cobalt 52 issue du lot source erroné ?|La fiche Mandoline sert à signaler une photo issue du lot source erroné.
+figure|croix argent|Quel marquage graphique signale qu’une vue Cobalt doit être relue ?|Une croix argent indique une vue à relire.
+@ cobalt52|industrial_compressors|train|cobalt52_signals|troubleshooting|Cartes des signaux Cobalt 52
+alarm|CB-521|Quel signal affiche Cobalt 52 quand deux légendes se superposent ?|Le signal CB-521 représente deux légendes superposées.
+alarm|CB-529|Quel identifiant correspond à un cadran différent de la photo de référence ?|CB-529 indique un écart entre cadran et photo de référence.
+symptom|motif dentelé|Quelle texture distingue le contour masqué dans l’exercice Cobalt ?|Un motif dentelé représente le contour masqué.
+figure|trois pastilles argentées|Quels symboles illustrent l’événement de cadran différent ?|Trois pastilles argentées accompagnent l’événement de cadran différent.
+documentation|dossier Pendule|Dans quel dossier sont classées les superpositions des légendes Cobalt ?|Le dossier Pendule classe les superpositions de légendes.
+@ mistral68|industrial_compressors|train|mistral68_register|manual|Guide du registre fictif Mistral 68
+pressure|5,6 crédits|Quelle pression pédagogique figure dans le relevé de contrôle Mistral 68 ?|Le relevé de contrôle indique 5,6 crédits fictifs.
+technical|deux témoins carrés|Combien de voyants encadrent le relevé Mistral et quelle est leur forme ?|Deux témoins carrés encadrent le relevé.
+documentation|onglet Méridien|Où la version de la maquette Mistral est-elle reportée ?|L’onglet Méridien indique la version de la maquette.
+figure|repère Violette|Quel nom porte la vue située au-dessus du tableau Mistral ?|Le repère Violette nomme la vue supérieure.
+procedure|circuit de lecture B6|Quel chemin documentaire va du relevé Mistral à l’annexe des sources ?|Le circuit de lecture B6 relie le relevé à l’annexe.
+@ mistral68|industrial_compressors|train|mistral68_session|report|Compte rendu de classe Mistral 68
+documentation|groupe Trèfle|Qui a établi le compte rendu de classe Mistral 68 ?|Le groupe Trèfle a établi le compte rendu de classe.
+symptom|reflet sur le coin bas|Quel défaut documentaire affectait la première image Mistral ?|Un reflet sur le coin bas recouvrait la première image.
+procedure|prise R14|Quelle seconde prise permet de lire le coin du panneau Mistral ?|La prise R14 rend le coin visible.
+technical|six annotations|Combien d’annotations du relevé Mistral sont conservées ?|Le relevé conserve six annotations.
+documentation|dossier Estuaire|Dans quel dossier le compte rendu classe-t-il les deux prises Mistral ?|Le dossier Estuaire contient les deux prises.
+@ opale31|centrifugal_pumps|validation|opale31_bench|datasheet|Repères du banc fictif Opale 31
+flow|4,6 jetons|Quelle lecture de débit correspond à la ligne de référence Opale 31 ?|La ligne de référence se lit 4,6 jetons de débit fictif.
+figure|carré nacré|Quel pictogramme désigne le signal de départ sur le banc Opale ?|Un carré nacré désigne le départ.
+documentation|registre Galet|Où est archivée la description du banc Opale ?|Le registre Galet conserve la description du banc.
+@ opale31|centrifugal_pumps|validation|opale31_review|procedure|Relecture des vues de la maquette Opale 31
+procedure|vue P7|Quelle photo faut-il examiner pour identifier le cadre d’Opale 31 ?|La vue P7 permet d’identifier le cadre.
+alarm|OP-318|Quel code apparaît dans l’exercice si la plaque Opale manque ?|Le code OP-318 signale l’absence de plaque.
+documentation|classeur Saphir|Dans quel classeur consigner le contrôle du bord Opale ?|Le classeur Saphir recueille le contrôle du bord.
+@ quartz83|industrial_compressors|validation|quartz83_indicators|datasheet|Indicateurs de simulation Quartz 83
+pressure|8,3 crédits|Quelle valeur de pression pédagogique accompagne la bague de Quartz 83 ?|La bague correspond à 8,3 crédits de pression fictive.
+figure|disque ocre|Quel signe encadre le terme « synthèse » dans la fiche Quartz 83 ?|Un disque ocre encadre le terme synthèse.
+technical|cinq cases|Combien de cases la fenêtre de lecture Quartz 83 comporte-t-elle ?|La fenêtre de lecture comporte cinq cases.
+@ quartz83|industrial_compressors|validation|quartz83_cards|troubleshooting|Cartes de rapprochement Quartz 83
+alarm|QZ-834|Quel code Quartz 83 indique une fiche associée par erreur à une autre vue ?|QZ-834 indique un mauvais rapprochement de fiche.
+symptom|rayure oblique|Quel indice graphique distingue la photographie impropre dans l’exercice Quartz ?|Une rayure oblique distingue la photographie impropre.
+procedure|vignette U3|Que faut-il consulter lorsque l’identifiant de la vue Quartz est tronqué ?|La vignette U3 complète un identifiant de vue tronqué.

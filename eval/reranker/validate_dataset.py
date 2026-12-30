@@ -70,10 +70,19 @@ def open_index(schema: str, root: Path) -> CorpusIndex:
     return CorpusIndex(settings, schema, root)
 
 
-def load_corpus(index: CorpusIndex) -> CorpusData:
+def load_corpus(
+    index: CorpusIndex,
+    *,
+    manifest_path: Path = MANIFEST,
+    extra_equipment: dict[str, str] | None = None,
+) -> CorpusData:
     partition = frozen_partition()
+    for equipment, split in (extra_equipment or {}).items():
+        if equipment in partition or split not in {"train", "validation"}:
+            raise ValueError("Un équipement ajouté doit être inédit et hors du jeu de test.")
+        partition[equipment] = split
     manifest = {
-        spec.key: spec.model_dump(mode="json") for spec in load_manifest(MANIFEST).documents
+        spec.key: spec.model_dump(mode="json") for spec in load_manifest(manifest_path).documents
     }
     evidence = {}
     pdfs = {}
@@ -167,12 +176,11 @@ def shared_passages(corpus: CorpusData) -> set[Key]:
     """Quarantine both copies of any repeated or near-repeated cross-split passage."""
     items = [(key, corpus.split(key), words(item.text)) for key, item in corpus.evidence.items()]
     shingles = {
-        key: set(zip(tokens, tokens[1:], tokens[2:], strict=False))
-        for key, _, tokens in items
+        key: set(zip(tokens, tokens[1:], tokens[2:], strict=False)) for key, _, tokens in items
     }
     blocked = set()
     for i, (left, owner, text) in enumerate(items):
-        for right, other, candidate in items[i + 1:]:
+        for right, other, candidate in items[i + 1 :]:
             if owner == other:
                 continue
             a, b = shingles[left], shingles[right]
@@ -248,7 +256,7 @@ def validate(rows: list[Triplet], corpus: CorpusData) -> dict:
                 raise ValueError(f"Questions quasi dupliquées : {first!r} et {second!r}.")
     splits = list(passages_by_split.values())
     for index, left in enumerate(splits):
-        for right in splits[index + 1:]:
+        for right in splits[index + 1 :]:
             if any(similarity(a, b) >= 0.85 for a in left.values() for b in right.values()):
                 raise ValueError("Passages quasi dupliqués entre ensembles.")
     return {
@@ -280,8 +288,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Vérification du dataset candidat E3.2.")
     index_arguments(parser)
     parser.add_argument("dataset", type=Path)
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
+    parser.add_argument("--lot-manifest", type=Path)
     args = parser.parse_args()
-    corpus = load_corpus(open_index(args.schema, args.root))
+    extra = {}
+    if args.lot_manifest:
+        partition = json.loads(args.lot_manifest.read_text(encoding="utf-8"))["partition"]
+        original = frozen_partition()
+        if any(partition.get(name) != split for name, split in original.items()):
+            parser.error("Le manifeste du lot a modifié les frontières E3.1.")
+        extra = {name: split for name, split in partition.items() if name not in original}
+    corpus = load_corpus(
+        open_index(args.schema, args.root), manifest_path=args.manifest, extra_equipment=extra,
+    )
     rows = read_jsonl(args.dataset)
     print(json.dumps(validate(rows, corpus), ensure_ascii=False, indent=2))
 

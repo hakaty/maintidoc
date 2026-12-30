@@ -2,6 +2,31 @@
 
 **E3.2 — PARTIELLEMENT TERMINÉE.** Les candidats du reranker sont en attente de validation humaine.
 
+## Équilibrage et revue locale
+
+La reprise part du commit `4ce66dcde5a7fe5b0e15e60dba4a82d6971eddfe`. Le lot initial contenait 95 triplets train, 90 validation et 891 test, soit 8,8 %, 8,4 % et 82,8 %. Les blocs E3.1 réservent quatre équipements et leurs révisions au test, alors qu’un seul équipement était destiné à chaque autre ensemble. Garder les 891 exemples de test dans un lot à 15 % demanderait 5 940 triplets, au-delà du plafond de 1 500. Réduire seulement le test en gardant le train initial produirait un lot bien en dessous du volume demandé.
+
+La solution combine une extension synthétique et un lot de revue distinct. Dans une nouvelle base, les 36 éditions M10 ont été restaurées puis complétées par 14 fiches. Le résultat compte 50 éditions pour 48 identifiants documentaires. Lagon 27 et Dune 58 sont des pompes d’apprentissage. Cobalt 52 et Mistral 68 sont des compresseurs d’apprentissage. Opale 31 et Quartz 83 couvrent respectivement les pompes et les compresseurs en validation. Les 62 nouvelles questions ont été rédigées à partir de faits imprimés dans ces fiches. Les références, valeurs et procédures de lecture sont fictives, pour des maquettes. [Sources de l’extension](../eval/reranker/extension_v1.txt)
+
+| Ensemble | Avant | Lot actif | Questions distinctes | Pompes | Compresseurs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apprentissage | 95 | 630 | 70 | 225 | 405 |
+| Validation | 90 | 135 | 31 | 90 | 45 |
+| Test | 891 | 135 | 99 | 68 | 67 |
+| Total | 1 076 | 900 | 200 | 383 | 517 |
+
+Le minage a produit 630 candidats d’apprentissage et 274 de validation. Une sélection à graine fixe alterne équipements et questions avant de prendre des négatifs supplémentaires. Elle retient 135 candidats de validation et 135 des 891 candidats test originaux. Le lot actif atteint **70/15/15**. Le test actif couvre les 99 questions de la réserve E3.2. Les 891 candidats historiques, le jeu E3.1 et ses 16 questions test restent inchangés. Les scores de classement n’ont pas servi à choisir le sous-ensemble test et aucun équipement test n’a été déplacé.
+
+Les **900 triplets** passent les contrôles de référence, de texte, de doublons et de séparation. Le minage train et validation a exclu 94 faux négatifs possibles. Les contrôles de similitude n’attestent pas à eux seuls que les négatifs restants sont incorrects. [Manifeste du lot équilibré](../eval/reranker/balance_manifest_v1.json)
+
+L’interface Streamlit locale présente la question, les passages et leurs références, la note et les actions **Accepter**, **Refuser**, **Corriger**. Elle écrit une décision explicite, l’identité déclarée et l’empreinte du triplet dans un journal SQLite. Le curseur est conservé pour la reprise. L’export JSONL contient uniquement les acceptés. Le CSV conserve les décisions, leurs auteurs déclarés et les motifs. [Commandes de lancement](RERANKER_DATASET.md#revue-locale-du-lot-équilibré)
+
+**Vérifications**. La suite complète passe de 528 à **534 tests réussis**, sans échec ni test ignoré, en 330,06 s. L’avertissement de dépréciation de `fitz` était déjà présent. Ruff et `git diff --check` réussissent. Les tests de l’interface exercent les trois décisions sur des données temporaires. Dans Chrome, sur le lot réel, la navigation a repris au deuxième triplet après redémarrage de Streamlit. Le CSV téléchargé contient les 900 statuts en attente et la base de revue ne contient aucune décision. Les deux captures de cette session s’ajoutent aux 34 précédentes dans le README.
+
+**Revue humaine restante**. Le lot actif compte **900 en attente et zéro accepté, refusé ou à corriger**. Chaque positif et négatif doit être vérifié sur sa source avant la décision. Il faut atteindre 800 à 1 500 acceptations humaines avant l’entraînement. La revue des 900 candidats peut laisser le total sous 800 après refus ou corrections.
+
+## Première réalisation d’E3.2
+
 ## Départ et préservation
 
 Le dépôt a démarré sur `d39db186739c2f4f0ce498276196423d089dada9`, synchronisé avec `origin/main`. Les consignes locales, le cahier des charges, les rapports M10 et E3.1 et le README ont été relus. Le travail se limite aux outils et aux données d’évaluation. Les textes et les vecteurs proviennent de l’index synthétique d’évaluation déjà restauré pour E3.1. Le jeu de référence E3.1 garde son empreinte. Les documents, le comportement du RAG, Streamlit, les tickets, les données MCP et les sauvegardes ont été préservés. Les sept archives historiques ont passé leur contrôle CRC et l’archive M10 garde l’empreinte relevée en E3.1.

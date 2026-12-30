@@ -260,6 +260,30 @@ Ruff et `git diff --check` ont réussi.
 Voir le [rapport E3.2](docs/E3_2_REPORT.md) pour les tests, les limites du
 corpus et les validations restantes avant l’entraînement.
 
+## E3.2-FIX — Lot équilibré et revue locale
+
+Le lot de revue contient **900 candidats**, répartis en **630 apprentissage,
+135 validation et 135 test**. Les 14 nouvelles fiches portent l’index isolé
+à 50 éditions. Les deux familles sont présentes dans chacun des trois
+ensembles. La réserve de test historique et le jeu E3.1 sont conservés.
+
+![Interface locale de revue des triplets avec sources et décisions](docs/screenshots/e32-fix-revue.png)
+
+L’interface affiche les deux passages, écrit chaque décision dans SQLite
+et reprend au triplet mémorisé. Les 900 candidats restent en attente.
+La suite complète compte **534 tests réussis**. Ruff et `git diff --check` réussissent.
+
+![Reprise après redémarrage de l’interface et commandes d’export](docs/screenshots/e32-fix-reprise.png)
+
+Depuis la racine du projet, lancer la revue sur le port 8512.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run eval/reranker/review_app.py --server.address 127.0.0.1 --server.port 8512 -- --dataset exports/e32-fix/candidates.jsonl --state exports/e32-fix/review.sqlite3
+```
+
+Voir le [guide de revue locale](docs/RERANKER_DATASET.md#revue-locale-du-lot-équilibré)
+et le [bilan E3.2-FIX](docs/E3_2_REPORT.md#équilibrage-et-revue-locale).
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -281,7 +305,7 @@ corpus et les validations restantes avant l’entraînement.
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2, candidats en attente de revue](docs/E3_2_REPORT.md). |
+| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-FIX, lot équilibré en attente de revue](docs/E3_2_REPORT.md#équilibrage-et-revue-locale). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I

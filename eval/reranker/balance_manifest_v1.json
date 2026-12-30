@@ -1,0 +1,88 @@
+{
+  "seed": 20261226,
+  "index_sha256": "4178cc0c7051489a7544af861ca63db53f6d20f47175bbe346b073703810ecee",
+  "extension_sha256": "ce7b51498080b2e9f85327512453835f9ea7296815ff5a2f0088d83974e86037",
+  "candidates_sha256": "d703fb03ccc13c30e7d991dcf65c1d6ed74acb228d8909d1593b0f154122e054",
+  "initial_sha256": "3eb89dd8f2a8e59404f3db5204513d5d272220e257a9be2005ff14b42bad02ca",
+  "editions": 50,
+  "new_editions": 14,
+  "questions_added": 62,
+  "partition": {
+    "silex70": "train",
+    "brume90": "validation",
+    "azur40": "test",
+    "azur42": "test",
+    "nectar41": "test",
+    "nectar43": "test",
+    "lagon27": "train",
+    "dune58": "train",
+    "cobalt52": "train",
+    "mistral68": "train",
+    "opale31": "validation",
+    "quartz83": "validation"
+  },
+  "mined_by_split": {
+    "train": 630,
+    "validation": 274
+  },
+  "historical_test_candidates": 891,
+  "by_split_family": {
+    "train": {
+      "industrial_compressors": 405,
+      "centrifugal_pumps": 225
+    },
+    "validation": {
+      "centrifugal_pumps": 90,
+      "industrial_compressors": 45
+    },
+    "test": {
+      "centrifugal_pumps": 68,
+      "industrial_compressors": 67
+    }
+  },
+  "possible_false_negative_exclusions": 94,
+  "validated": 900,
+  "questions": 200,
+  "by_split": {
+    "train": 630,
+    "validation": 135,
+    "test": 135
+  },
+  "by_family": {
+    "industrial_compressors": 517,
+    "centrifugal_pumps": 383
+  },
+  "by_category": {
+    "alarm": 60,
+    "flow": 44,
+    "procedure": 124,
+    "technical": 93,
+    "figure": 179,
+    "documentation": 174,
+    "pressure": 37,
+    "table": 81,
+    "symptom": 89,
+    "ocr": 12,
+    "revision": 7
+  },
+  "by_negative_type": {
+    "other_model": 309,
+    "other_family": 352,
+    "adjacent_evidence": 166,
+    "related_ocr_or_figure": 21,
+    "related_table": 51,
+    "other_revision": 1
+  },
+  "by_status": {
+    "pending": 900,
+    "accepted": 0,
+    "rejected": 0,
+    "needs_correction": 0
+  },
+  "checks": {
+    "exact_duplicates": 0,
+    "near_duplicate_questions": 0,
+    "near_duplicate_passages_across_splits": 0,
+    "cross_split_leaks": 0
+  }
+}
