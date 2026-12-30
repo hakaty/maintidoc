@@ -1,5 +1,25 @@
 # Dataset de candidats du reranker
 
+## Validation assistée par question
+
+Depuis le dépôt, ouvrir la revue avec les 900 recommandations produites pour le lot équilibré.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run eval/reranker/review_app.py --server.address 127.0.0.1 --server.port 8512 -- --dataset exports/e32-fix/candidates.jsonl --state exports/e32-fix/review.sqlite3 --recommendations exports/e32-final-assisted/recommendations.jsonl
+```
+
+Dans `http://127.0.0.1:8512`, choisir **Validation groupée** et l’ensemble souhaité. Ouvrir les négatifs pour lire le texte complet. Sélectionner manuellement des lignes ou utiliser **Sélectionner les candidats recommandés**, qui coche les candidats sans décision recommandés à l’acceptation. Entrer son nom ou code, puis confirmer l’action sur la sélection. Motiver les refus et les corrections. Pour réviser une décision, resélectionner le candidat et enregistrer la nouvelle décision. **Tous les statuts** permet de revenir aux triplets déjà traités. Le passage au groupe suivant conserve la position pour la reprise.
+
+Pour régénérer les recommandations, configurer `DATABASE_URL` pour la base d’évaluation isolée et utiliser un dossier de sortie inédit. La commande lit les décisions actuelles sans en créer. La première ouverture d’une ancienne base déclenche une sauvegarde SQLite dans le même répertoire avant la migration. Conserver le JSONL candidat, la base et sa sauvegarde hors de Git.
+
+```powershell
+$env:CORPUS_TESSDATA = (Resolve-Path 'data/corpus/runtime/tessdata').Path
+.\.venv\Scripts\python.exe -m eval.reranker.prevalidate analyze exports/e32-fix/candidates.jsonl --schema maintidoc_corpus_evale32fix --root exports/e32-fix-index --manifest exports/e32-fix/corpus.json --lot-manifest exports/e32-fix/manifest.json --state exports/e32-fix/review.sqlite3 --output exports/e32-final-assisted-reproduction
+.\.venv\Scripts\python.exe -m eval.reranker.prevalidate check-training exports/e32-fix/candidates.jsonl --schema maintidoc_corpus_evale32fix --root exports/e32-fix-index --manifest exports/e32-fix/corpus.json --lot-manifest exports/e32-fix/manifest.json --state exports/e32-fix/review.sqlite3
+```
+
+Le contrôle lit les décisions humaines du journal, revalide les références et ferme l’accès à la préparation tant que des candidats conservent un statut en attente ou à corriger. Après exclusion des refus, il exige 800 à 1 500 acceptations et la couverture de chaque équipement dans son ensemble et sa famille. Le menu **Exporter** fournit les recommandations, les triplets acceptés, la feuille et l’historique humains, ainsi que les statistiques.
+
 ## Revue locale du lot équilibré
 
 Depuis la racine de MaintiDoc sous PowerShell, lancer Streamlit sur la boucle locale. Le lot utilisé pour la revue est `exports/e32-fix/candidates.jsonl`. La revue n’a besoin ni de PostgreSQL ni d’Ollama lorsque le fichier existe.

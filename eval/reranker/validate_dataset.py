@@ -284,23 +284,31 @@ def index_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--root", type=Path, required=True)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Vérification du dataset candidat E3.2.")
-    index_arguments(parser)
-    parser.add_argument("dataset", type=Path)
+def lot_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--lot-manifest", type=Path)
-    args = parser.parse_args()
+
+
+def load_review_corpus(args) -> CorpusData:
     extra = {}
     if args.lot_manifest:
         partition = json.loads(args.lot_manifest.read_text(encoding="utf-8"))["partition"]
         original = frozen_partition()
         if any(partition.get(name) != split for name, split in original.items()):
-            parser.error("Le manifeste du lot a modifié les frontières E3.1.")
+            raise ValueError("Le manifeste du lot a modifié les frontières E3.1.")
         extra = {name: split for name, split in partition.items() if name not in original}
-    corpus = load_corpus(
+    return load_corpus(
         open_index(args.schema, args.root), manifest_path=args.manifest, extra_equipment=extra,
     )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Vérification du dataset candidat E3.2.")
+    index_arguments(parser)
+    parser.add_argument("dataset", type=Path)
+    lot_arguments(parser)
+    args = parser.parse_args()
+    corpus = load_review_corpus(args)
     rows = read_jsonl(args.dataset)
     print(json.dumps(validate(rows, corpus), ensure_ascii=False, indent=2))
 

@@ -5,6 +5,7 @@ import io
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from uuid import uuid4
 
 from eval.reranker.dataset_schema import Triplet, fingerprint
 from eval.reranker.review_dataset import FIELDS, Decision, spreadsheet_cell, worksheet_row
@@ -25,7 +26,9 @@ class ReviewStore:
                     ),
                     reviewer TEXT NOT NULL,
                     note TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+                    recorded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+                    mode TEXT NOT NULL DEFAULT 'individual',
+                    group_id TEXT NOT NULL DEFAULT ''
                 );
                 CREATE INDEX IF NOT EXISTS decisions_lookup
                     ON decisions (triplet_id, digest, sequence);
@@ -34,6 +37,20 @@ class ReviewStore:
                     triplet_id TEXT NOT NULL
                 );
             """)
+            db.execute("BEGIN IMMEDIATE")
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(decisions)")}
+            if not {"mode", "group_id"} <= columns:
+                backup = path.with_name(f"{path.name}.before-grouped-{uuid4().hex[:8]}.bak")
+                with closing(self.connect()) as source, closing(sqlite3.connect(backup)) as target:
+                    source.backup(target)
+                    if target.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+                        raise sqlite3.DatabaseError("La sauvegarde SQLite n’est pas intègre.")
+                if "mode" not in columns:
+                    db.execute(
+                        "ALTER TABLE decisions ADD COLUMN mode TEXT NOT NULL DEFAULT 'individual'"
+                    )
+                if "group_id" not in columns:
+                    db.execute("ALTER TABLE decisions ADD COLUMN group_id TEXT NOT NULL DEFAULT ''")
 
     def connect(self):
         db = sqlite3.connect(self.path)
@@ -60,22 +77,56 @@ class ReviewStore:
         return found["triplet_id"] if found else None
 
     def save(self, row: Triplet, decision: Decision, dataset: str, resume_id: str) -> None:
+        self.save_many([row], decision, dataset, resume_id, mode="individual")
+
+    def save_many(
+        self,
+        rows: list[Triplet],
+        decision: Decision,
+        dataset: str,
+        resume_id: str,
+        *,
+        mode: str,
+    ) -> None:
         decision = Decision.model_validate(decision.model_dump())
         if decision.decision == "pending":
             raise ValueError("Choisir une décision explicite.")
+        groups = {review_group_id(row) for row in rows}
+        if (
+            len(groups) != 1
+            or len({row.triplet_id for row in rows}) != len(rows)
+            or mode not in {"individual", "grouped"}
+            or (mode == "individual" and len(rows) != 1)
+        ):
+            raise ValueError("La sélection doit appartenir à un seul groupe et être sans doublon.")
+        group_id = groups.pop()
         with closing(self.connect()) as db, db:
-            db.execute(
-                "INSERT INTO decisions (triplet_id, digest, decision, reviewer, note) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (
-                    row.triplet_id,
-                    row.review_digest,
-                    decision.decision,
-                    decision.reviewer,
-                    decision.note,
-                ),
+            db.executemany(
+                "INSERT INTO decisions (triplet_id, digest, decision, "
+                "reviewer, note, mode, group_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [
+                    (
+                        row.triplet_id,
+                        row.review_digest,
+                        decision.decision,
+                        decision.reviewer,
+                        decision.note,
+                        mode,
+                        group_id,
+                    )
+                    for row in rows
+                ],
             )
             self._remember(db, dataset, resume_id)
+
+    def history(self, digests: dict[str, str]) -> list[dict]:
+        with closing(self.connect()) as db:
+            return [
+                dict(row)
+                for row in db.execute("SELECT * FROM decisions ORDER BY sequence")
+                if digests.get(row["triplet_id"]) == row["digest"]
+            ]
 
     def latest(self, digests: dict[str, str]) -> dict[str, dict]:
         with closing(self.connect()) as db:
@@ -89,6 +140,20 @@ class ReviewStore:
             for row in decisions
             if digests.get(row["triplet_id"]) == row["digest"]
         }
+
+
+def review_group_id(row: Triplet) -> str:
+    return (
+        "question-"
+        + fingerprint([row.split, row.question, row.positive_key, row.positive_text])[:24]
+    )
+
+
+def review_groups(rows: list[Triplet]) -> dict[str, list[Triplet]]:
+    groups: dict[str, list[Triplet]] = {}
+    for row in rows:
+        groups.setdefault(review_group_id(row), []).append(row)
+    return groups
 
 
 def dataset_identity(rows: list[Triplet]) -> tuple[str, dict[str, str]]:
@@ -124,4 +189,24 @@ def decision_csv(rows: list[Triplet], decisions: dict[str, dict]) -> bytes:
                 "note": spreadsheet_cell(decision.get("note", "")),
             }
         )
+    return output.getvalue().encode("utf-8-sig")
+
+
+def history_csv(history: list[dict]) -> bytes:
+    output = io.StringIO(newline="")
+    fields = (
+        "sequence",
+        "triplet_id",
+        "digest",
+        "decision",
+        "reviewer",
+        "note",
+        "recorded_at",
+        "mode",
+        "group_id",
+    )
+    writer = csv.DictWriter(output, fieldnames=fields)
+    writer.writeheader()
+    for item in history:
+        writer.writerow({key: spreadsheet_cell(str(item[key])) for key in fields})
     return output.getvalue().encode("utf-8-sig")

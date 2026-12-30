@@ -8,7 +8,12 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from eval.reranker.dataset_schema import Status, Triplet, read_jsonl, write_jsonl
-from eval.reranker.validate_dataset import index_arguments, load_corpus, open_index, validate
+from eval.reranker.validate_dataset import (
+    index_arguments,
+    load_review_corpus,
+    lot_arguments,
+    validate,
+)
 
 READ_ONLY = (
     "triplet_id",
@@ -118,6 +123,22 @@ def require_accepted(rows: list[Triplet]) -> None:
         raise ValueError("Chaque triplet retenu doit être accepté après revue humaine.")
 
 
+def coverage_key(row: Triplet) -> tuple[str, str, str]:
+    return row.split, row.equipment_family, row.equipment_group_id
+
+
+def require_training_ready(reviewed: list[Triplet]) -> int:
+    retained = [row for row in reviewed if row.annotation_status != "rejected"]
+    require_accepted(retained)
+    if not 800 <= len(retained) <= 1500:
+        raise ValueError("Il faut entre 800 et 1 500 triplets acceptés.")
+    if {row.split for row in retained} != {"train", "validation", "test"} or (
+        {coverage_key(row) for row in retained} != {coverage_key(row) for row in reviewed}
+    ):
+        raise ValueError("Couverture incomplète des ensembles, familles ou équipements.")
+    return len(retained)
+
+
 def preview(row: Triplet) -> str:
     example = worksheet_row(row)
     parts = []
@@ -155,6 +176,7 @@ def main() -> None:
         sub.add_argument("dataset", type=Path)
         if command in {"import", "check-training"}:
             index_arguments(sub)
+            lot_arguments(sub)
             sub.add_argument("worksheet", type=Path)
         if command == "preview":
             sub.add_argument("--id", required=True)
@@ -172,16 +194,12 @@ def main() -> None:
             stream.write(preview(match))
     else:
         reviewed = import_review(args.worksheet, candidates)
-        validate(reviewed, load_corpus(open_index(args.schema, args.root)))
+        validate(reviewed, load_review_corpus(args))
         if args.command == "import":
             write_jsonl(args.output, reviewed)
         else:
-            # A reviewed rejection is excluded. A pending or unresolved decision blocks the gate.
-            retained = [row for row in reviewed if row.annotation_status != "rejected"]
-            require_accepted(retained)
-            if not 800 <= len(retained) <= 1500:
-                parser.error("Il faut entre 800 et 1 500 triplets acceptés.")
-            print(f"{len(retained)} triplets acceptés. Aucun entraînement lancé.")
+            count = require_training_ready(reviewed)
+            print(f"{count} triplets acceptés. Aucun entraînement lancé.")
 
 
 if __name__ == "__main__":

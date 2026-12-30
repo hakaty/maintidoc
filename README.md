@@ -260,6 +260,32 @@ Ruff et `git diff --check` ont réussi.
 Voir le [rapport E3.2](docs/E3_2_REPORT.md) pour les tests, les limites du
 corpus et les validations restantes avant l’entraînement.
 
+## E3.2-FINAL — Validation humaine assistée
+
+La revue groupée présente le positif une seule fois par question, avec une ligne par négatif et son texte intégral accessible. L’analyse locale a traité les **900 triplets** en **200 groupes** et produit **700 recommandations d’acceptation, 3 de refus et 197 à examiner**. Au début de la vérification, la base contenait **8 acceptations humaines** et **200 groupes restaient à vérifier**. La sélection assistée prépare les cases. Le relecteur confirme la décision sur la sélection.
+
+Le tableau de bord distingue les recommandations de la progression humaine par ensemble.
+
+![Tableau de bord des recommandations et des décisions humaines](docs/screenshots/e32-final-tableau.png)
+
+La validation groupée applique une action explicite aux cases cochées.
+
+![Sélection de plusieurs triplets et actions de validation groupée](docs/screenshots/e32-final-groupe.png)
+
+Chaque ligne permet de lire le négatif intégralement avec sa référence et le motif de recommandation.
+
+![Textes de plusieurs négatifs de la même question et leurs recommandations](docs/screenshots/e32-final-negatifs.png)
+
+La progression et le groupe courant sont récupérés depuis le journal local après redémarrage.
+
+![Progression et groupe repris après redémarrage de Streamlit](docs/screenshots/e32-final-reprise.png)
+
+La suite complète a réussi avec **540 tests**, zéro échec et zéro test ignoré. Ruff et `git diff --check` ont réussi.
+
+![Extrait réel du journal pytest E3.2-FINAL](docs/screenshots/e32-final-tests.png)
+
+Suivre le [guide de lancement et d’export](docs/RERANKER_DATASET.md#validation-assistée-par-question) et le [rapport de vérification](docs/E3_2_REPORT.md#e32-final--revue-assistée-par-question). Le contrôle de préparation bloque l’entraînement tant que les conditions de revue humaine restent incomplètes.
+
 ## E3.2-FIX — Lot équilibré et revue locale
 
 Le lot de revue contient **900 candidats**, répartis en **630 apprentissage,

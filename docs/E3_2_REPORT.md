@@ -2,6 +2,29 @@
 
 **E3.2 — PARTIELLEMENT TERMINÉE.** Les candidats du reranker sont en attente de validation humaine.
 
+## E3.2-FINAL — Revue assistée par question
+
+Le commit de départ `6f3b1c5623c0b55ef669aadf18f23d0b4ca65916` fournit le lot de 900 candidats et ses 50 éditions synthétiques. L’analyse conserve son SHA-256 `d703fb03ccc13c30e7d991dcf65c1d6ed74acb228d8909d1593b0f154122e054`, les 630 triplets d’apprentissage, 135 de validation et 135 de test, ainsi que leurs identifiants. La base locale contenait déjà **8 acceptations humaines**. Une sauvegarde SQLite contrôlée a précédé l’ajout des champs de traçabilité. Le journal conserve les décisions existantes et ajoute une nouvelle entrée à chaque révision. Les entrées historiques sont indiquées comme individuelles. Le champ groupe des entrées historiques reste vide.
+
+| Contrôle sur le lot réel | Nombre |
+| --- | ---: |
+| Triplets analysés | 900 |
+| Questions et groupes | 200 |
+| Recommandés à accepter | 700 |
+| Recommandés à refuser | 3 |
+| Cas à examiner | 197 |
+| Acceptations humaines déjà enregistrées au début de la vérification | 8 |
+| Acceptations humaines manquantes pour atteindre 800 | 792 |
+| Groupes encore à vérifier au début de la vérification | 200 |
+
+Les règles utilisent l’index PostgreSQL isolé, les éditions et modèles enregistrés, le texte indexé et les indices relus dans les pages PDF, y compris par OCR. Elles examinent le rang hybride et les termes de la question pour estimer la difficulté du négatif. Elles signalent les indices partagés, les révisions proches et les similarités fortes. Cette analyse déterministe s’exécute localement sans appel Ollama. Les recommandations accompagnent le jugement humain. La correspondance lexicale peut laisser passer une paraphrase ou une contradiction de sens.
+
+Le regroupement repose sur l’ensemble, le texte exact de la question et la référence et le texte exacts du positif. La sélection assistée coche les candidats recommandés encore sans décision. La lecture intégrale d’un négatif est accessible depuis sa ligne. Le clic sur une action de revue enregistre toutes les lignes sélectionnées en une transaction SQLite. La navigation et les décisions survivent au redémarrage. Un CSV d’historique garde la date UTC, le relecteur déclaré, le motif et le mode, avec l’identifiant de groupe pour les nouvelles décisions. Tabulation et Espace permettent d’utiliser les contrôles natifs au clavier.
+
+Les exports séparent les recommandations JSONL/CSV, les triplets acceptés JSONL, la feuille et l’historique humains CSV et les statistiques JSON. Le contrôle d’entraînement fondé sur SQLite a refusé le lot réel, car des décisions restent en attente. Il impose aussi 800 à 1 500 acceptations et vérifie la présence de tous les ensembles et la couverture des familles et des équipements après les refus. À la date de la mesure, seuls des triplets d’apprentissage avaient été acceptés. Aucun entraînement lancé. [Commandes de revue et de contrôle](RERANKER_DATASET.md#validation-assistée-par-question)
+
+**Vérifications finales.** La suite complète passe de 534 à **540 réussites** en 292,45 s, sans échec ni test ignoré, avec l’avertissement historique de `fitz`. Une première exécution sans accès Docker a échoué sur le test historique de restauration. Les exécutions intégrales avec l’accès Docker et PostgreSQL 16.15 ont réussi sans modifier le test. Les 31 tests ciblés de revue et de dataset, Ruff et `git diff --check` ont réussi. Dans Chrome, l’interface sur le port 8512 a exporté les 900 recommandations. Sur une copie SQLite, après redémarrage du serveur, Chrome a repris le groupe enregistré. Appuyer sur Entrée dans le champ relecteur n’a écrit aucune décision. La sélection et le refus groupé sont également exercés par les tests Streamlit sur des données temporaires. Les cinq captures du README s’ajoutent aux 36 précédentes.
+
 ## Équilibrage et revue locale
 
 La reprise part du commit `4ce66dcde5a7fe5b0e15e60dba4a82d6971eddfe`. Le lot initial contenait 95 triplets train, 90 validation et 891 test, soit 8,8 %, 8,4 % et 82,8 %. Les blocs E3.1 réservent quatre équipements et leurs révisions au test, alors qu’un seul équipement était destiné à chaque autre ensemble. Garder les 891 exemples de test dans un lot à 15 % demanderait 5 940 triplets, au-delà du plafond de 1 500. Réduire seulement le test en gardant le train initial produirait un lot bien en dessous du volume demandé.
