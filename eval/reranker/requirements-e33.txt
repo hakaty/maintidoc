@@ -1,0 +1,8 @@
+# Overlay only. The base MaintiDoc venv supplies sentence-transformers==6.2.0
+# and the existing CUDA build of PyTorch. See docs/RERANKER_DATASET.md.
+datasets==4.8.5
+accelerate==1.16.0
+dill==0.4.1
+fsspec==2026.2.0
+huggingface-hub==1.33.0
+multiprocess==0.70.19

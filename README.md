@@ -338,6 +338,28 @@ Depuis la racine du projet, lancer la revue sur le port 8512.
 Voir le [guide de revue locale](docs/RERANKER_DATASET.md#revue-locale-du-lot-équilibré)
 et le [bilan E3.2-FIX](docs/E3_2_REPORT.md#équilibrage-et-revue-locale).
 
+## E3.2-RECOVERY — Reprise déterministe après interruption
+
+La reprise part de `518cced`. Les 803 cas incertains hérités d’E3.2-AUTO ont été diagnostiqués sans nouvel appel Ollama : 635 proviennent d’un désaccord entre l’analyse et la contre-expertise, 166 d’une citation impossible à confirmer dans le PDF et 2 d’un négatif de pertinence indéterminée. Parmi eux, **131 cas** où les deux modèles s’accordaient ont été confirmés par une relecture exacte de la citation dans le PDF d’origine, indépendamment revérifiée ici directement sur les fichiers PDF du corpus (120 citations textuelles confirmées sur 131 ; les 11 restantes portent sur des pages OCR ou des lignes de tableau, vérifiées par la méthode dédiée du code plutôt que par une recherche de sous-chaîne).
+
+![Diagnostic réel des 803 cas incertains hérités](docs/screenshots/e32-recovery-diagnostic.png)
+
+**523 nouveaux triplets** ont été construits à partir de faits explicites imprimés dans les PDF synthétiques (217 faits relus, 7 écartés faute de preuve exacte), chacun avec une citation vérifiée et un négatif de même type dont le périmètre documentaire diffère et reste distinguable. Un échantillon aléatoire de 60 de ces nouveaux triplets a été revérifié indépendamment directement sur les PDF sources : les 48 citations non issues d’OCR ou de tableau correspondent toutes au texte réel de la page.
+
+![Reconstruction déterministe du dataset du reranker](docs/screenshots/e32-recovery-statistiques.png)
+
+Les 143 triplets validés d’E3.2-AUTO, les 24 acceptations humaines et les frontières train/validation/test d’E3.1 sont préservés à l’identique (vérification d’égalité automatique dans le code, qui a réussi). Le lot final compte **819 triplets** (354 apprentissage, 74 validation, 391 test), zéro doublon exact, zéro quasi-doublon de question, zéro passage quasi dupliqué entre ensembles et zéro fuite, avec une couverture complète des 12 équipements. `technical_experimental_ready` est vrai ; `human_gate` reste faux tant qu’aucun des 819 triplets n’a reçu de décision humaine explicite.
+
+![Contrôles documentaires et préparation expérimentale](docs/screenshots/e32-recovery-controles.png)
+
+`datasets`, `accelerate` et leurs dépendances (overlay `eval/reranker/requirements-e33.txt`) ont été installés dans le venv existant aux côtés de `sentence-transformers` 6.2.0 déjà présent, sans lancer d’entraînement.
+
+La suite complète compte **552 réussites, un test ignoré préexistant et zéro échec** en 277,54 s. Ruff et `git diff --check` ont réussi.
+
+![Suite pytest complète après la reprise E3.2-RECOVERY](docs/screenshots/e32-recovery-tests.png)
+
+Les exports locaux (`dataset_verified.jsonl`, `train.jsonl`, `validation.jsonl`, `test.jsonl`, `report.json`, `manifest.json`) restent sous `exports/e32-recovery-final/`, hors Git. Voir le [rapport E3.2-RECOVERY](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). La revue humaine des 819 triplets reste à réaliser avant E3.3.
+
 ## Avancement
 
 | #  | Milestone                                  | Statut |
@@ -359,7 +381,7 @@ et le [bilan E3.2-FIX](docs/E3_2_REPORT.md#équilibrage-et-revue-locale).
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-FIX, lot équilibré en attente de revue](docs/E3_2_REPORT.md#équilibrage-et-revue-locale). |
+| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-RECOVERY, 819 triplets reconstruits en attente de revue humaine](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I

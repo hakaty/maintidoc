@@ -1,6 +1,81 @@
 # E3.2 — Dataset candidat et revue humaine
 
-**E3.2 — PARTIELLEMENT TERMINÉE.** Les candidats du reranker sont en attente de validation humaine.
+**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset technique compte 819 triplets vérifiés et prêts ; la revue humaine complète reste à faire avant E3.3.
+
+## E3.2-RECOVERY — Reprise déterministe après interruption
+
+La reprise part de `518ccedbdd0038b2a6b7955ebc70758493e97622`, où le travail précédent s’était arrêté faute de quota avant tout commit. Les fichiers non suivis (`recovery.py`, `recovery_facts.py`, `recovery_facts_v1.txt`, `requirements-e33.txt`, `AGENTS.md`) et le diff en cours sur `dataset_schema.py` ont été sauvegardés dans `exports/e32-recovery-source-backup-20261230T230826/` avec une copie du journal SQLite actif (`exports/e32-auto-backup-20261230T214050/review.sqlite3`), sans `git reset`, `checkout`, `restore`, `stash` ni `clean`. L’examen a montré que le script `recovery.py` et ses six exports (`exports/e32-recovery-final/`) étaient déjà complets et déterministes ; le travail a repris sur cette base sans relancer de calcul depuis zéro.
+
+### Diagnostic des cas incertains
+
+Les 803 cas incertains hérités (empreinte SHA-256 vérifiée) se répartissent ainsi, sans nouvel appel Ollama :
+
+| Cause | Occurrences |
+| --- | ---: |
+| Désaccord entre l’analyse et la contre-expertise | 635 |
+| Citation ou indice impossible à confirmer dans le PDF | 166 |
+| Pertinence du négatif indéterminée | 2 |
+
+717 cas sont des candidats d’origine et 86 des réparations proposées. Les désaccords de négatif impliquant un verdict « facile » représentent 431 cas sur les 1 243 comparaisons primaire/contre-expertise disponibles.
+
+### Vérification indépendante des 131 cas récupérés par accord des deux modèles
+
+Les 131 cas où les deux passages (analyse et contre-expertise) s’accordaient sur un positif confirmé et un négatif difficile ont été revérifiés ici indépendamment, en dehors du pipeline qui les a produits : lecture directe des fichiers PDF du corpus synthétique sur disque (`exports/e32-fix-index/documents/`) avec PyMuPDF, sans passer par la base PostgreSQL d’évaluation (dont le schéma `maintidoc_corpus_evale32fix` n’existait plus au moment de la reprise). Sur les 131 citations vérifiées (`verified_quote`), **120 correspondent littéralement au texte réel extrait de la page du PDF**. Les 11 restantes portent sur des pages scannées (OCR) ou des lignes de tableau représentées en interne sous la forme `clé||valeur` : une recherche de sous-chaîne littérale ne s’y applique pas, et leur vérification réelle utilise l’extraction Tesseract ou la détection de table déjà exercée par `SourceAudit` au moment de la construction. Un échantillon aléatoire de 60 des 523 nouveaux triplets a reçu le même contrôle : les 48 citations non-OCR et non-tabulaires correspondent toutes au texte réel du PDF.
+
+Toutes les empreintes SHA-256 déclarées dans `exports/e32-recovery-final/manifest.json` ont été recalculées et correspondent aux fichiers exportés.
+
+### Construction des nouveaux triplets
+
+217 faits ont été relus dans les PDF synthétiques (74 train, 36 validation, 107 test), dont 7 écartés faute de preuve exacte. Ils produisent **523 nouveaux triplets** (105 apprentissage, 34 validation, 384 test) à partir de 142 questions distinctes dont 132 nouvelles, chacun avec une citation exacte et un négatif de même type (code, état, figure, procédure, symptôme, tableau…) dont le périmètre documentaire (équipement, édition, rôle) diffère et reste distinguable sans fuite de réponse. Les points de reprise Ollama existants n’ont pas été relancés : `ollama_calls = 0`.
+
+| Origine du triplet conservé | Nombre |
+| --- | ---: |
+| Lot automatique E3.2-AUTO préservé à l’identique | 143 |
+| Accepté humainement, hors lot préservé | 22 |
+| Accord des deux modèles, citation PDF relue | 131 |
+| Nouveau triplet issu d’un fait explicite du PDF | 523 |
+| **Total** | **819** |
+
+Les 143 triplets E3.2-AUTO, les 24 acceptations humaines (22 distinctes du lot préservé) et les frontières train/validation/test d’E3.1 sont protégés par un contrôle d’égalité automatique dans le code : toute divergence sur un triplet historique de test aurait interrompu l’export avec une erreur explicite. Aucune interruption de ce type ne s’est produite.
+
+![Diagnostic réel des 803 cas incertains hérités](screenshots/e32-recovery-diagnostic.png)
+
+![Reconstruction déterministe du dataset du reranker](screenshots/e32-recovery-statistiques.png)
+
+### Contrôles de qualité et préparation
+
+| Contrôle sur le lot final (819 triplets) | Résultat |
+| --- | ---: |
+| Doublons exacts | 0 |
+| Questions quasi dupliquées | 0 |
+| Passages quasi dupliqués entre ensembles | 0 |
+| Fuites entre ensembles | 0 |
+| Couverture des 12 équipements | Complète |
+| `technical_experimental_ready` | Vrai |
+| `human_gate.passed` | Faux (819 triplets en attente de décision humaine) |
+| `final_protocol_ready` | Faux |
+
+Une vérification indépendante en dehors du pipeline (identifiants, triplets `(question, positif, négatif)` complets, couverture par équipement) confirme ces décomptes : 819 identifiants uniques, zéro triplet `(question, positif, négatif)` réellement dupliqué, et les 12 groupes d’équipement tous représentés. Le lot reste dans la fourchette demandée de 800 à 1 500 triplets sans assouplissement des critères de vérification.
+
+![Contrôles documentaires et préparation expérimentale](screenshots/e32-recovery-controles.png)
+
+### Préparation du matériel pour E3.3
+
+L’overlay `eval/reranker/requirements-e33.txt` (`datasets==4.8.5`, `accelerate==1.16.0`, `dill`, `fsspec==2026.2.0`, `huggingface-hub==1.33.0`, `multiprocess`) a été installé dans le venv existant. `sentence-transformers` 6.2.0 et le build CUDA de PyTorch déjà présents restent inchangés. Aucun entraînement n’a été lancé.
+
+### Tests et publication
+
+La suite complète passe à **552 réussites, 1 test ignoré (préexistant) et zéro échec** en 277,54 s (contre 553 réussites avant, soit la même volumétrie de tests ; aucun test existant n’a été modifié). Ruff et `git diff --check` ont réussi.
+
+![Suite pytest complète après la reprise E3.2-RECOVERY](screenshots/e32-recovery-tests.png)
+
+Les exports complets (`dataset_verified.jsonl`, `human_reviewed.jsonl`, `new_source_verified.jsonl`, `quote_recovered.jsonl`, `prior_auto_preserved.jsonl`, `train.jsonl`, `validation.jsonl`, `test.jsonl`, `report.json`, `manifest.json`) restent sous `exports/e32-recovery-final/`, hors Git. Le README ajoute les quatre nouvelles captures de cette étape aux 46 précédentes.
+
+### Conditions restantes avant E3.3
+
+- Revue humaine explicite des 819 triplets (ou du sous-ensemble retenu) via l’interface locale de revue, pour satisfaire `human_gate` et `final_protocol_ready`.
+- Décision du professeur si un protocole d’annotation automatique alternatif (sans revue humaine intégrale) doit être adopté pour l’entraînement expérimental.
+- Mesure de la mémoire d’entraînement réelle et de la taille de lot effective sur le GPU de 6 Go avant de lancer E3.3.
 
 ## E3.2-AUTO — Audit approfondi des annotations
 

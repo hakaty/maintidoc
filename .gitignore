@@ -67,3 +67,4 @@ docs/diagnostics/*.png
 
 .claude/
 CLAUDE.md
+AGENTS.md

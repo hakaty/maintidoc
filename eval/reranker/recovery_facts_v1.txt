@@ -1,0 +1,196 @@
+﻿# document_id|version, puis propriété|réponse textuelle|question sans périmètre
+@ pumps_manual_azur40|v1
+visual-count|trois points bleus|Comment la courbe de débit nominal est-elle matérialisée sur le banc des Quais ?
+shape|encoche carrée|Quelle découpe de plaque distingue cette maquette ?
+@ pumps_manual_azur40|v2
+code|Q-17|Quel jeton remplace Q-14 pour l’état de reconnaissance de la cuve ?
+shape|losange bleu|Quelle forme et quelle couleur figurent à côté du texte révisé ?
+@ pumps_manual_azur42|v1
+shape|deux encoches triangulaires|Quel détail de la plaque permet de reconnaître ce modèle ?
+display|sous forme de segments|Sous quelle forme l’interface pédagogique présente-t-elle le niveau ?
+@ pumps_procedure_azur40|v1
+visual-count|trois captures numérotées|Quelles prises sont confrontées avant le remplissage de la carte ?
+location|volet central|Où la carte consigne-t-elle la référence de la plaque ?
+@ pumps_procedure_azur42|v1
+shape|triangle plein|Quelle forme est associée à l’étiquette ambre ?
+procedure|demander une autre vue|Quelle action le formateur propose-t-il si l’étiquette est masquée ?
+@ pumps_procedure_brume90|v1
+code|collecteur C9|Quel repère de collecteur est privilégié dans la maquette ?
+support|croquis en coupe|Quel type de dessin est joint à la vue de façade dans le bordereau ?
+@ pumps_troubleshooting_azur40|v1
+state|cuve à reconnaître|Quel état Q-14 désigne-t-il sur cette carte ?
+display|deux colonnes séparées|Comment le carnet sépare-t-il le code de la lecture proposée ?
+@ pumps_troubleshooting_azur42|v1
+shape|étoile magenta|Quel pictogramme signale la vibration simulée ?
+visual-count|deux crêtes espacées|Quel motif dessine le graphe virtuel de l’exercice ?
+@ pumps_troubleshooting_brume90|v1
+archive|série RÉCIF|Quel nom de série le bordereau emploie-t-il ?
+procedure|deux commentaires signés fictivement|Comment sont conservées les interprétations divergentes ?
+@ pumps_datasheet_azur40|v1
+flow|8,4 unités de maquette|Quel débit école la fiche attribue-t-elle à ce modèle ?
+shape|roue bleue à trois lobes|Quel pictogramme est associé à ce débit école ?
+@ pumps_datasheet_azur42|v1
+flow|8,7 unités de maquette|Quelle valeur de débit école figure dans la classification ?
+shape|pictogramme violet à deux lobes|Quel symbole accompagne la valeur de débit pédagogique ?
+code|AZ-42-ÉCOLE|Quel identifiant fictif les notes associent-elles à la variante ?
+@ pumps_datasheet_brume90|v1
+shape|fenêtre rectangulaire|Quelle géométrie présente la fenêtre dans la fiche de données ?
+display|indice d’affichage 12|Quel indice la grille de simulation affiche-t-elle dans la fiche ?
+archive|série de l’Observatoire|Quelle série le relevé de provenance oppose-t-il à celle des Quais ?
+@ pumps_diagram_azur40|v1
+location|collecteur bleu à gauche|Comment la figure situe-t-elle le collecteur ?
+visual-count|trois flèches horizontales|Quelles flèches matérialisent le trajet de lecture sur la planche ?
+@ pumps_diagram_azur42|v1
+shape|deux triangles violets|Quel motif entoure la fenêtre de lecture ?
+location|de gauche à droite|Dans quel sens les zones sont-elles numérotées ?
+@ pumps_diagram_brume90|v1
+visual-count|grille de quatre cases|Quelle grille est dessinée sous l’anneau ?
+symptom|vue partielle|Quel type de vue la zone hachurée distingue-t-elle d’un défaut d’affichage ?
+@ pumps_report_azur40|v1
+actor|groupe fictif Alizé|Quel groupe signale le décalage de la légende ?
+reference|captures 3 et 4|Quelles images ont été comparées avant de corriger l’annotation ?
+@ pumps_report_azur42|v1
+actor|groupe Corail|Quel groupe a confondu les plaques lors du premier constat ?
+symptom|deux encoches|Quel détail la seconde capture révèle-t-elle pour lever la confusion ?
+@ pumps_report_brume90|v1
+actor|groupe Tilleul|Quelle équipe dépose l’observation concernant la grille ?
+symptom|trop sombre dans la première prise|Quel problème a été observé sur la grille avant la photo éclaircie ?
+@ compressors_manual_nectar41|v1
+state|pause dans sa séquence virtuelle|Quel état le jeton N-05 signale-t-il dans cette édition ?
+location|rangée inférieure|Où s’allume le carré orange sur le pupitre de classe ?
+@ compressors_manual_nectar41|v2
+state|lecture suspendue|Quel nom l’édition révisée donne-t-elle à la pause ?
+location|centre du bandeau|Où le carré est-il déplacé dans cette édition ?
+@ compressors_manual_nectar43|v1
+state|synthèse de télémétrie fictive|Quel affichage le jeton N-05 ouvre-t-il dans cette édition ?
+location|volet supérieur|Où se trouve le carré orange par rapport au pupitre ?
+shape|losange gravé|Quel détail près du nom permet de distinguer cette vue ?
+@ compressors_procedure_nectar41|v1
+visual-count|trois angles|Depuis combien d’angles la séance présente-t-elle la même façade ?
+symptom|inversée volontairement|Quelle particularité de la prise impose de la citer comme ambiguë ?
+@ compressors_procedure_nectar43|v1
+shape|cadres orange|Quel motif graphique apparaît sur la série de vues ?
+reference|numéro de vue|Quel identifiant de la photo aide à l’associer à la bonne fiche ?
+@ compressors_procedure_silex70|v1
+visual-count|quatre histogrammes|Combien de graphiques la fiche S-37 contient-elle ?
+support|résumé du journal Silex 70|Quel document accompagne les légendes imprimées dans la comparaison ?
+@ compressors_troubleshooting_nectar41|v1
+state|projection de pression|Quel événement représente le carré V-23 sur cette maquette ?
+shape|carré orange|Quel pictogramme accompagne le code V-23 sur ce banc ?
+@ compressors_troubleshooting_nectar43|v1
+code|R-22|Quelle référence apparaît sur les deux images rognées ?
+location|bandeau supérieur|Quelle partie est coupée sur la seconde prise ?
+@ compressors_troubleshooting_silex70|v1
+state|zone d’ombre simulée|Quel état le code L-18 identifie-t-il dans le carnet ?
+shape|bord biseauté|Quel contour demeure intact sur la planche de référence ?
+@ compressors_datasheet_nectar41|v1
+display|indice de compression école 4,1|Quel indice fictif cette carte attribue-t-elle au modèle ?
+shape|double spirale orange|Quel symbole est rattaché à l’indice de compression ?
+@ compressors_datasheet_nectar43|v1
+display|4,3|À quelle valeur la grille comparative rattache-t-elle ce modèle ?
+shape|spirale simple et un losange|Quels motifs la plaque associe-t-elle à cet indice ?
+@ compressors_datasheet_silex70|v1
+visual-count|sept cases|Quelle capacité de lecture la fenêtre du feuillet présente-t-elle ?
+archive|Silex-atelier|Sous quelle ancienne appellation le registre identifie-t-il ce modèle ?
+@ compressors_diagram_nectar41|v1
+visual-count|deux anneaux orange|Quels anneaux figurent dans la planche D ?
+shape|flèche pointillée|Quel trait relie la plaque fictive au cadre inférieur ?
+@ compressors_diagram_nectar43|v1
+location|spirale simple à droite|Où se situe la spirale dessinée dans la figure ?
+visual-count|deux petits points|Combien de points indiquent les repères de lecture ?
+@ compressors_diagram_silex70|v1
+visual-count|trois traits parallèles|Quels traits accompagnent le grand cadre de la figure F ?
+shape|cadre gris biseauté|Comment apparaît le contour principal de la planche F ?
+@ compressors_report_nectar41|v1
+actor|groupe fictif Quartz|Quel groupe a comparé les éditions du pupitre ?
+archive|alias Merle-4|Quel alias est mentionné dans le rapport ?
+@ compressors_report_nectar43|v1
+actor|groupe Argile|Quel groupe confirme la présence du repère malgré le rognage ?
+archive|Grive-2|Quel identifiant fictif signe la mise à jour de la légende ?
+@ compressors_report_silex70|v1
+actor|groupe Chardon|Qui a fourni le relevé des cases visibles ?
+symptom|reflet sur le bord gris|Quel défaut affecte le premier cliché du relevé ?
+archive|alias Fennec-8|Quel alias d’auteur est consigné dans le rapport ?
+@ pumps_manual_azur40|v1
+archive|banc des Quais|Quel banc héberge la lecture de démonstration décrite dans ce livret ?
+procedure|la couleur et la référence|Quels deux renseignements le journal relève-t-il ensemble ?
+@ pumps_manual_azur40|v2
+revision|v1 seulement|À quelle version les anciennes fiches Q-14 restent-elles réservées ?
+procedure|numéro de l’exercice|Quel renseignement demander si la forme du voyant ne suffit pas pour déduire la révision ?
+@ pumps_manual_azur42|v1
+state|cuve virtuelle est reconnue|Quel état correspond au Q-14 dans le livret de ce modèle ?
+@ pumps_procedure_azur40|v1
+location|volet gauche|Dans quel volet la position de l’index est-elle reportée ?
+state|donnée manquante|Sous quel statut une capture incomplète est-elle consignée ?
+@ pumps_procedure_azur42|v1
+display|triangle évidé|Comment l’étiquette pâle se distingue-t-elle graphiquement de l’ambre ?
+support|ticket fictif|Quel document d’exemple est déjà fourni lors de la séance ?
+@ pumps_procedure_brume90|v1
+code|orientation C6|Avec quel marqueur le repère C9 peut-il être confondu ?
+support|vue de la façade|Quelle prise est associée au croquis en coupe sur le bordereau ?
+@ pumps_troubleshooting_azur40|v1
+procedure|appelle une clarification|Quel traitement convient à une capture sans plaque selon ce carnet ?
+@ pumps_troubleshooting_azur42|v1
+code|alarme V-23|Quel identifiant porte l’alarme de vibration dans ce guide ?
+@ pumps_troubleshooting_brume90|v1
+code|R9 et R6|Quels repères restent indiscernables quand le coin de la capture manque ?
+symptom|captures volontairement floues|Quel défaut a été introduit dans les prises du guide de comparaison ?
+@ pumps_datasheet_azur40|v1
+support|dépourvues d’unité industrielle|Quelle restriction la fiche précise-t-elle à propos des unités ?
+@ pumps_datasheet_brume90|v1
+shape|anneau vert|Quel symbole coloré figure à côté des références de simulation ?
+symptom|couleur du cadre|Quel détail permet de distinguer les deux séries ayant une vignette commune ?
+@ pumps_diagram_azur40|v1
+location|repère central|Où l’anneau est-il placé sur le chemin de lecture ?
+@ pumps_diagram_azur42|v1
+shape|cadre rectangulaire|Vers quelle forme l’œil est-il guidé par la flèche ?
+@ pumps_diagram_brume90|v1
+shape|zone de l’anneau est hachurée|Quel traitement graphique repère une partie de l’anneau ?
+@ pumps_report_azur40|v1
+archive|alias Loutre-7|Quel pseudonyme a été attribué à l’entrée du journal ?
+archive|classeur d’exercice|Dans quel support l’annotation décalée a-t-elle été corrigée ?
+@ pumps_report_azur42|v1
+archive|Castor-3|Quel pseudonyme figure dans le compte rendu de correction ?
+procedure|les deux interprétations|Quels éléments le compte rendu conserve-t-il pour le débriefing ?
+@ pumps_report_brume90|v1
+reference|nouvelle photo éclaircie|Quelle source est ajoutée au dossier après la prise trop sombre ?
+@ compressors_manual_nectar41|v1
+shape|carré orange|Quel signe coloré s’allume au pupitre lors de la pause dans ce manuel ?
+@ compressors_manual_nectar41|v2
+code|jeton N-06|Quel identifiant désigne l’état courant sur le panneau révisé ?
+revision|encadré historique|Dans quel emplacement le manuel révisé conserve-t-il l’ancien jeton ?
+@ compressors_procedure_nectar41|v1
+archive|tableau du classeur|Dans quel support la séance demande-t-elle de reporter le marqueur ?
+@ compressors_procedure_nectar43|v1
+shape|losange de la plaque|Quel relief de plaque aide à rattacher chaque photo à sa fiche ?
+support|grille de rapprochement|Quel support de comparaison le pôle documentaire publie-t-il avec les légendes ?
+@ compressors_procedure_silex70|v1
+shape|cadre quadrillé|Quel dessin accompagne les graphiques du relevé S-37 ?
+support|unités imaginaires|Quelle sorte d’unités les groupes reportent-ils sur la capture du manomètre ?
+@ compressors_troubleshooting_nectar41|v1
+procedure|hypotheses concurrentes|Sous quelle forme présenter les interprétations si le type d’équipement manque ?
+@ compressors_troubleshooting_nectar43|v1
+shape|masque le losange|Quel repère est masqué sur la première des images rognées ?
+support|panneau de carton|Sur quel support pédagogique repose l’exemple de ce guide ?
+@ compressors_troubleshooting_silex70|v1
+archive|référence de série|Quelle référence le carnet indique-t-il de conserver lors de la comparaison des légendes ?
+state|afficheur réellement vide|Quel état l’exercice demande-t-il de distinguer de la case grisée ?
+@ compressors_datasheet_nectar41|v1
+archive|registre d’équipements inventés|De quelle collection de référence vient la valeur de comparaison ?
+@ compressors_datasheet_silex70|v1
+shape|encadrement gris à pan coupé|Quel contour entoure la fenêtre à cases sur le feuillet ?
+@ compressors_diagram_nectar41|v1
+location|en bas du cadre|Où le carré est-il représenté dans la planche D ?
+@ compressors_diagram_nectar43|v1
+shape|losange doré|Quel pictogramme se superpose à la spirale sur la planche E ?
+location|volet rectangulaire au-dessus|Où le volet est-il situé dans la composition ?
+@ compressors_diagram_silex70|v1
+shape|rangée de petits repères|Comment la planche F représente-t-elle la fenêtre à cases ?
+support|association image-légende|Quel exercice est nommé dans le cartouche de la planche ?
+@ compressors_report_nectar41|v1
+procedure|version de chaque source|Qu’est-ce que la conclusion établit pour les documents utilisés par l’atelier ?
+symptom|déplacement du repère orange|Quelle modification entre les prises l’atelier archive-t-il ?
+@ compressors_report_nectar43|v1
+symptom|bordure rognée|Quel défaut n’a pas empêché de confirmer la présence du losange ?
+@ compressors_report_silex70|v1
+reference|nouvelle capture|Quel document supplémentaire a permis de repérer le biseau ?

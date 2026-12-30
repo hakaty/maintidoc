@@ -19,6 +19,16 @@ Les ensembles d’apprentissage, de validation et de test sont séparés dans `t
 
 Consulter `validation_report.json` pour les deux contrôles distincts. `technical_experimental_ready` exige un lot de 800 à 1 500 triplets, une couverture complète et les contrôles de qualité réussis. `human_gate` indique le résultat du contrôle historique des décisions humaines. Un futur protocole expérimental avec annotations automatiques reste soumis à la validation du professeur. Le [profil 6 Go](../eval/reranker/auto_experiment_profile.json) donne des paramètres de départ à tester pendant E3.3. La taille effective des lots et la mémoire d’entraînement restent à mesurer.
 
+## Reprise déterministe E3.2-RECOVERY
+
+`eval/reranker/recovery.py` reconstruit le lot final sans aucun nouvel appel Ollama, à partir du lot automatique E3.2-AUTO, de la sauvegarde SQLite et de faits explicites relus dans les PDF (`eval/reranker/recovery_facts_v1.txt` et l’extension équilibrée). Il préserve les 143 triplets déjà validés, les acceptations humaines et le test historique E3.1, puis ajoute les cas où les deux modèles s’accordaient (citation revérifiée dans le PDF) et de nouveaux triplets source-contrastés.
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.reranker.recovery exports/e32-fix/candidates.jsonl --previous exports/e32-auto-final --historical exports/e32-final/candidates.jsonl --state-backup exports/e32-auto-backup-20261230T214050/review.sqlite3 --output exports/e32-recovery-final --schema maintidoc_corpus_evale32fix --root exports/e32-fix-index --manifest exports/e32-fix/corpus.json --lot-manifest exports/e32-fix/manifest.json
+```
+
+L’option `--development` restreint les faits aux documents hors ensemble de test, pour une itération plus rapide sans toucher au test historique. `report.json` détaille le diagnostic des cas incertains, les comptages par origine et la préparation technique ; `manifest.json` vérifie les empreintes de chaque fichier exporté et des entrées (code, corpus, extension, E3.1, index, sauvegarde humaine).
+
 ## Validation assistée par question
 
 Depuis le dépôt, ouvrir la revue avec les 900 recommandations produites pour le lot équilibré.

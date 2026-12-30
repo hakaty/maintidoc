@@ -70,7 +70,9 @@ class Triplet(BaseModel):
     ]
     split: Split
     annotation_status: Status = "pending"
-    annotation_method: Literal["source_anchored_hybrid_mining"] = "source_anchored_hybrid_mining"
+    annotation_method: Literal["source_anchored_hybrid_mining", "source_fact_contrast"] = (
+        "source_anchored_hybrid_mining"
+    )
     answer_anchors: list[str] = Field(min_length=1)
     negative_rank: int = Field(ge=1)
     negative_reason: str = Field(min_length=1)
