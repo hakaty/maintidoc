@@ -1,5 +1,24 @@
 # Dataset de candidats du reranker
 
+## Validation automatique approfondie
+
+E3.2-AUTO utilise le lot de 900 triplets et la banque historique E3.2, chacun vérifié par empreinte. L’index de travail doit être l’index d’évaluation dédié `maintidoc_corpus_evale32fix`. La configuration `DATABASE_URL` doit pointer vers sa base isolée. Avant l’analyse, prendre une copie transactionnelle du journal SQLite et vérifier son intégrité. Le script lit cette copie seule pour rapprocher les décisions humaines des empreintes exactes des triplets. Le journal de revue reste utilisable pendant l’audit.
+
+Depuis la racine du dépôt, exemple de commande PowerShell avec une copie locale déjà sauvegardée dans `exports/e32-auto-backup/review.sqlite3`.
+
+```powershell
+$env:CORPUS_TESSDATA = (Resolve-Path 'data/corpus/runtime/tessdata').Path
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+.\.venv\Scripts\python.exe -m eval.reranker.auto_dataset exports/e32-fix/candidates.jsonl --historical exports/e32-final/candidates.jsonl --recommendations exports/e32-final-assisted/recommendations.jsonl --state-backup exports/e32-auto-backup/review.sqlite3 --output exports/e32-auto-final --schema maintidoc_corpus_evale32fix --root exports/e32-fix-index --manifest exports/e32-fix/corpus.json --lot-manifest exports/e32-fix/manifest.json
+```
+
+Les modèles déjà installés `qwen2.5:3b` et `qwen2.5:7b-instruct-q3_K_M` exécutent respectivement l’analyse primaire et la contre-expertise via Ollama local. Les variables `E32_AUTO_MODEL` et `E32_AUTO_CHALLENGE_MODEL` configurent ces modèles. L’URL utilise la configuration Ollama du projet. Les points de reprise associent l’empreinte du modèle au prompt, aux sources et au schéma exacts. Relancer la même commande reprend les résultats valides. Utiliser un autre dossier pour une expérience indépendante. En cas de sortie invalide, le script réduit le groupe ou conserve le cas comme incertain. Le répertoire `exports` reste local.
+
+Les ensembles d’apprentissage, de validation et de test sont séparés dans `train.jsonl`, `validation.jsonl` et `test.jsonl`. Chaque ligne garde `triplet`, `automatic` et `human`. `triplet.annotation_status` conserve son statut d’origine. Le degré de validation automatique figure dans `automatic.status` et le journal humain exact dans `human.status`. `validation_audit.jsonl` conserve tous les verdicts. Les cas refusés, incertains et à corriger ont leurs propres fichiers, avec les corrections proposées dans `repairs.jsonl`. Le manifeste vérifie les empreintes et les décomptes de chaque export.
+
+Consulter `validation_report.json` pour les deux contrôles distincts. `technical_experimental_ready` exige un lot de 800 à 1 500 triplets, une couverture complète et les contrôles de qualité réussis. `human_gate` indique le résultat du contrôle historique des décisions humaines. Un futur protocole expérimental avec annotations automatiques reste soumis à la validation du professeur. Le [profil 6 Go](../eval/reranker/auto_experiment_profile.json) donne des paramètres de départ à tester pendant E3.3. La taille effective des lots et la mémoire d’entraînement restent à mesurer.
+
 ## Validation assistée par question
 
 Depuis le dépôt, ouvrir la revue avec les 900 recommandations produites pour le lot équilibré.

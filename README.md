@@ -260,6 +260,34 @@ Ruff et `git diff --check` ont réussi.
 Voir le [rapport E3.2](docs/E3_2_REPORT.md) pour les tests, les limites du
 corpus et les validations restantes avant l’entraînement.
 
+## E3.2-AUTO — Audit automatique du dataset
+
+L’audit relit les triplets de l’index PostgreSQL isolé sur les PDF synthétiques, y compris l’OCR et les tableaux. Ollama local vérifie le lien question–positif et la difficulté du négatif. Une contre-expertise examine les cas douteux à partir des pages originales. Les réparations restent dans leur ensemble de départ et l’évaluation historique E3.1 est préservée.
+
+Les **900 candidats initiaux** ont été analysés et **801** contre-expertisés. Le lot automatique retient **143 triplets**, dont **12 corrections confirmées**, répartis en **122 apprentissage, 14 validation et 7 test**. Sur les 200 cas signalés précédemment, 25 ont reçu un verdict tranché. Les **24 triplets acceptés humainement** restent tracés dans le journal local, indépendamment du score automatique. Le lot reste sous le seuil de 800 et le sous-ensemble test exporté ne couvre pas Nectar 43. La préparation à E3.3 reste bloquée.
+
+Le journal d’exécution trace l’analyse structurée et la recherche de remplaçants dans le corpus existant.
+
+![Exécution réelle de la validation automatique sur le corpus isolé](docs/screenshots/e32-auto-execution.png)
+
+Le rapport des cas signalés distingue les acceptations, les refus, les corrections et les incertitudes persistantes.
+
+![Résolution des cas incertains et des refus signalés](docs/screenshots/e32-auto-resolution.png)
+
+Chaque ensemble est exporté avec ses références et ses deux statuts, automatique et humain.
+
+![Statistiques réelles du dataset automatique exporté](docs/screenshots/e32-auto-statistiques.png)
+
+Le contrôle de préparation évalue séparément le lot automatique et le journal de validation humaine.
+
+![Contrôles de préparation et sonde CUDA](docs/screenshots/e32-auto-controle.png)
+
+La suite complète compte **553 réussites, zéro échec et zéro test ignoré**. Ruff et `git diff --check` ont réussi.
+
+![Extrait réel de la sortie de la suite pytest E3.2-AUTO](docs/screenshots/e32-auto-tests.png)
+
+Les JSONL et le manifeste restent dans `exports/e32-auto-final/`. Voir le [rapport E3.2-AUTO](docs/E3_2_REPORT.md#e32-auto--audit-approfondi-des-annotations) et le [guide de reproduction](docs/RERANKER_DATASET.md#validation-automatique-approfondie).
+
 ## E3.2-FINAL — Validation humaine assistée
 
 La revue groupée présente le positif une seule fois par question, avec une ligne par négatif et son texte intégral accessible. L’analyse locale a traité les **900 triplets** en **200 groupes** et produit **700 recommandations d’acceptation, 3 de refus et 197 à examiner**. Au début de la vérification, la base contenait **8 acceptations humaines** et **200 groupes restaient à vérifier**. La sélection assistée prépare les cases. Le relecteur confirme la décision sur la sélection.

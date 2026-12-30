@@ -1,0 +1,29 @@
+{
+  "model": {
+    "id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "max_length": 256
+  },
+  "experimental_training_profile": {
+    "precision": "fp16",
+    "examples_per_device": 2,
+    "gradient_accumulation_steps": 8,
+    "dataloader_workers": 0,
+    "device_memory_target_mib": 6144,
+    "release_ollama_and_other_gpu_models_before_run": true
+  },
+  "dataset": {
+    "manifest": "exports/e32-auto-final/manifest.json",
+    "train": "exports/e32-auto-final/train.jsonl",
+    "validation": "exports/e32-auto-final/validation.jsonl",
+    "test": "exports/e32-auto-final/test.jsonl",
+    "fields": ["triplet.question", "triplet.positive_text", "triplet.negative_text"],
+    "required_automatic_status": "AUTO_ACCEPTED",
+    "test_used_for_selection": false
+  },
+  "authorization": {
+    "honor_existing_human_gate": true,
+    "alternative_annotation_protocol_requires_professor_approval": true,
+    "start_training": false
+  }
+}

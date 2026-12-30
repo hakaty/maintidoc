@@ -2,6 +2,47 @@
 
 **E3.2 — PARTIELLEMENT TERMINÉE.** Les candidats du reranker sont en attente de validation humaine.
 
+## E3.2-AUTO — Audit approfondi des annotations
+
+La reprise part de `1c028ff98fe4104f9d6771846234a46cdd80ada0`. Les fichiers de référence E3.1, la banque E3.2 de 1 076 candidats incluant 891 candidats test, le lot de 900 candidats, le manifeste du corpus et les recommandations précédentes ont été copiés dans une sauvegarde locale avec empreintes. La sauvegarde transactionnelle SQLite contenait **37 écritures d’acceptation humaine pour 24 triplets distincts**. L’audit lit la copie de revue en lecture seule et conserve les annotations humaines à part. Le contrôle final a retrouvé les 37 écritures d’origine dans le journal actif.
+
+Les contrôles déterministes vérifient les PDF et leurs empreintes, les versions, pages et éléments, les passages indexés, les familles, les modèles et les frontières E3.1. Le texte est relu depuis les PDF, en appliquant l’OCR local aux pages dont le passage est issu d’un scan. Pour deux tableaux dont la géométrie ne suffisait pas à identifier toutes les cellules, la lecture contiguë de l’en-tête et de la ligne dans la page PDF confirme leur contenu. Les extraits issus de tableaux dont la vérification nécessite la couche texte sont envoyés en contre-expertise.
+
+L’analyse sémantique utilise Qwen2.5 3B et une contre-expertise avec Qwen2.5 7B quantifié, déjà présents dans Ollama local. Le second passage dispose des pages originales, suit une consigne distincte et ne voit pas les premiers verdicts. Une preuve positive doit être citée dans le passage et confirmée dans le PDF. Un négatif retenu doit présenter une confusion plausible sans apporter la réponse. Les sorties à la cardinalité ou aux valeurs invalides sont relancées en plus petits lots ou laissées en attente. La contre-expertise initiale sur 3B confondait régulièrement le texte du négatif avec le contexte de sa page. Le protocole final impose explicitement la distinction et utilise un second modèle. Un désaccord entre les deux analyses du protocole final laisse le cas incertain. Les résultats demeurent des annotations automatiques et nécessitent une revue ou l’acceptation explicite du protocole alternatif.
+
+Les réparations peuvent remplacer un positif par un extrait vérifié de la même édition, ou un négatif par un vrai résultat de la recherche hybride de son propre ensemble. Un candidat modifié reçoit un nouvel identifiant et garde sa référence au candidat initial. Les exemples test historiques restent figés, et les essais sur le lot test ne servent pas à choisir les corrections d’apprentissage. Les exports locaux séparent les verdicts automatiques, les statuts humains et les trois ensembles. [Commandes et formats](RERANKER_DATASET.md#validation-automatique-approfondie)
+
+### Résultats mesurés et préparation
+
+Les 900 candidats initiaux passent les contrôles déterministes et ont reçu une sortie structurée d’Ollama. La contre-expertise a produit 801 sorties valides sur 801 cas sélectionnés. Sur les 200 cas déjà signalés en E3.2-FINAL, 18 sont acceptés automatiquement, 7 refusés et 175 restent incertains. Les 123 nouveaux candidats testés en réparation se répartissent en 111 remplacements de négatif et 12 de positif. Douze remplacements de négatif ont passé les deux analyses et les contrôles de source. Les 12 remplacements de positif restent incertains.
+
+| Verdict | Candidats d’origine | Réparations proposées | Total |
+| --- | ---: | ---: | ---: |
+| Acceptés automatiquement | 131 | 12 | 143 |
+| Refusés automatiquement | 52 | 25 | 77 |
+| Incertains | 717 | 86 | 803 |
+
+Parmi les 803 incertains, 635 présentent un désaccord entre modèles, 166 ont une citation ou un indice impossible à confirmer dans le PDF, et 2 gardent un négatif de pertinence indéterminée. Deux des 24 triplets acceptés par un humain figurent aussi dans le lot automatique. Les autres acceptations humaines restent enregistrées dans le journal et dans l’audit de provenance.
+
+| Ensemble exporté | Triplets | Part |
+| --- | ---: | ---: |
+| Apprentissage | 122 | 85,31 % |
+| Validation | 14 | 9,79 % |
+| Test automatique | 7 | 4,90 % |
+| Total | 143 | 100 % |
+
+L’export couvre **33 questions**, **41 triplets de pompes** et **102 de compresseurs**. Le contrôle sur l’export a vérifié les références et relevé zéro fuite, doublon exact, question quasi dupliquée ou passage quasi dupliqué entre ensembles. Le sous-ensemble de test automatique conserve les triplets historiques retenus à l’identique. Il manque **Nectar 43** dans ce sous-ensemble, et la répartition 70/15/15 reste hors d’atteinte sur les candidats confirmés. Les exports locaux ont été relus et leurs empreintes comparées au manifeste.
+
+**Préparation expérimentale bloquée.** Le lot confirmé compte 143 triplets sur les 800 requis, soit un écart de 657. Il reste à résoudre des cas incertains ou à trouver d’autres candidats distincts et sourcés, puis à rétablir la couverture. Le contrôle humain est également bloqué. Un protocole d’annotation automatique alternatif nécessiterait l’accord du professeur, en plus d’un dataset satisfaisant les contrôles techniques.
+
+### Préparation du matériel
+
+Python 3.11.9, PyTorch `2.14.1+cu126`, CUDA 12.6 et Sentence Transformers 6.2.0 ont été vérifiés. La RTX 3060 Laptop expose **6 144 Mio** et a exécuté un produit matriciel FP16 sur CUDA. `CrossEncoder` s’importe. Les paquets `datasets` et `accelerate` sont absents de cet environnement. Le [profil expérimental](../eval/reranker/auto_experiment_profile.json) fixe la révision du reranker, une longueur de 256, un lot de départ de 2 et une accumulation de 8 en FP16. Ces valeurs sont une configuration de départ. La mémoire d’entraînement et les poids du reranker restent à vérifier. Aucun téléchargement de poids supplémentaire ni entraînement lancé.
+
+### Tests et publication
+
+La suite complète passe de **540 à 553 réussites**, zéro échec et zéro test ignoré, en 476,28 s. L’avertissement de dépréciation de `fitz` était déjà présent. Ruff et `git diff --check` ont réussi. Les 13 nouveaux cas couvrent notamment la validation du schéma Ollama, l’ancrage dans le PDF, la gestion des faux négatifs et des désaccords, les réparations, la séparation, le journal humain et les exports. Le contrôle historique a refusé l’entraînement sur la sauvegarde SQLite réelle. Le README conserve les 41 captures précédentes et affiche les cinq preuves de cette étape.
+
 ## E3.2-FINAL — Revue assistée par question
 
 Le commit de départ `6f3b1c5623c0b55ef669aadf18f23d0b4ca65916` fournit le lot de 900 candidats et ses 50 éditions synthétiques. L’analyse conserve son SHA-256 `d703fb03ccc13c30e7d991dcf65c1d6ed74acb228d8909d1593b0f154122e054`, les 630 triplets d’apprentissage, 135 de validation et 135 de test, ainsi que leurs identifiants. La base locale contenait déjà **8 acceptations humaines**. Une sauvegarde SQLite contrôlée a précédé l’ajout des champs de traçabilité. Le journal conserve les décisions existantes et ajoute une nouvelle entrée à chaque révision. Les entrées historiques sont indiquées comme individuelles. Le champ groupe des entrées historiques reste vide.
