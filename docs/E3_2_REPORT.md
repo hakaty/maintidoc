@@ -1,6 +1,90 @@
 # E3.2 — Dataset candidat et revue humaine
 
-**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset technique compte 819 triplets vérifiés et prêts, dont 24 déjà acceptés humainement ; la revue humaine des 795 restants reste à faire avant E3.3.
+**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset nettoyé compte 813 triplets vérifiés et prêts, dont 44 déjà acceptés humainement ; la revue humaine des 775 restants reste à faire avant E3.3.
+
+## E3.2-VALIDATION — Revue IA des 100, revue humaine des 20, accord mesuré
+
+Reprise à partir du commit `1a5707ab03990dfd097834733f9e06f8d7f80a95`, en conservant la modification non commitée de ce rapport (section « Limites du calcul d’accord IA/humain », conservée ci-dessous).
+
+### Revue IA des 100 triplets
+
+Les 100 triplets de `exports/e32-corrections-sample/sample.jsonl` ont été relus un par un : question et passages positif/négatif présentés mélangés en A/B (graine fixe documentée 20261231, voir `exports/e32-validation-ab-swaps.json` et `exports/e32-validation-blind.jsonl`), sans script de correspondance de mots-clés. Le jugement (quel passage répond) a ensuite été comparé à l’étiquette réelle.
+
+**Résultat : 99 acceptés, 1 à corriger, 0 refusé.**
+
+Le cas à corriger, `e32-05d39dee502398aa7d5f336d` (« Quelle désignation figure sur la ligne de la carte S-37 ? »), présente un passage positif qui est un paragraphe de procédure, pas le tableau que la question suppose. L’ancre « Fenêtre quadrillée » n’y figure que dans la légende d’une figure (« Figure 1 - Fenêtre quadrillée sur SILEX70 »), sans phrase reliant explicitement cette désignation à « la ligne de la carte S-37 ». Vérification PDF : la vraie ligne clé/valeur (« Carte S-37 / Fenêtre quadrillée ») existe réellement sur la même page, mais dans un élément de tableau distinct, absent du `positive_text` montré.
+
+Les 11 citations OCR/tableau identifiées en E3.2-RECOVERY ont été revérifiées avec les vrais outils du projet plutôt qu’une recherche de sous-chaîne : OCR Tesseract réelle via `pymupdf.Page.get_textpage_ocr` (les 9 citations Silex 70/Fennec-8) et détection de tableau réelle via `find_tables()` (les 2 citations Brume 90). **Les 11 sont confirmées.**
+
+Les verdicts sont figés dans `exports/e32-validation-ai-review.jsonl` : `triplet_id`, `method: "ai_review"`, `model: "claude-sonnet-5"`, `verdict`, `motif`, `citation`. Aucune écriture dans un journal de décision humaine.
+
+### Revue humaine des 20 triplets
+
+Le journal `exports/e32-corrections-20b/review.sqlite3` a d’abord été vérifié en lecture seule (20 décisions sur 20 triplets distincts) puis sauvegardé intact dans `exports/e32-corrections-20b-backup-20261231T010212/` avant toute lecture du détail. Les 20 décisions sont **toutes « accepté »**, 0 refus, 0 correction.
+
+Ajoutées aux 24 acceptations déjà connues du dataset (sans chevauchement constaté), le total passe à **44 triplets acceptés humainement sur 819** avant nettoyage (775 restent en attente).
+
+![Les 20 décisions de la revue humaine, interface chargée](screenshots/e32-validation-interface.png)
+
+### Accord IA/humain
+
+Sur les 20 triplets, `e32-04b1f514e0b6fd4b1aaaa758` est exclu (commenté par l’assistant avant la revue humaine — voir la section « Limites du calcul d’accord IA/humain » ci-dessous). Sur les **19 restants : accord 19/19 (100 %)**, intervalle de confiance à 95 % exact (Clopper-Pearson) **82,4 % – 100 %**. Aucun désaccord à lister.
+
+Répartition des 19 triplets comparés (l’échantillon de 100 est stratifié par ensemble, équipement et origine ; celui des 20 l’est également) :
+
+| Dimension | Détail |
+| --- | --- |
+| Ensemble | 8 apprentissage · 4 validation · 7 test |
+| Origine | 4 lot E3.2-AUTO préservé · 4 accord entre modèles · 11 nouveaux triplets (faits PDF) |
+| Catégorie | ocr 2 · technical 1 · procedure 2 · documentation 4 · pressure 2 · symptom 2 · alarm 2 · figure 4 |
+
+Les cellules de catégorie vont de 1 à 4 triplets : un intervalle de confiance par catégorie serait trop large pour être informatif (ex. n=1 → [2,5 % ; 100 %]) et n’a donc pas été calculé séparément.
+
+![Résultats de la revue IA, de la revue humaine et de l’accord mesuré](screenshots/e32-validation-resultats.png)
+
+### Limites
+
+- **Un seul relecteur humain** (l’utilisateur) sur les 20 triplets.
+- **Rythme de décision inégal** : les 7 premières décisions ont été prises en 1,6 à 6,3 s chacune (hors un premier délai de 29,6 s), signe d’une revue rapide sur ce sous-groupe ; deux pauses de 107,5 s et 144,9 s séparent les décisions 7 à 9, puis le rythme redevient rapide (1,8 à 5,2 s) pour les décisions 9 à 12 avant de ralentir à nouveau. Les décisions prises en quelques secondes laissent peu de temps pour une relecture complète des deux passages.
+- **5 des 20 triplets expliqués par une IA avant la décision humaine**, selon l’indication de l’utilisateur. Un seul est identifié dans cette session (`e32-04b1f514e0b6fd4b1aaaa758`, exclu du calcul d’accord) ; les 4 autres ne sont pas identifiés ici.
+- **Aucun désaccord observé** : les 19 triplets comparés sont tous acceptés des deux côtés. L’accord de 100 % ne couvre donc que des cas faciles pour les deux parties ; il ne dit rien de la capacité de l’IA ou de l’humain à détecter un vrai défaut (le seul défaut trouvé dans l’échantillon, `e32-05d39dee502398aa7d5f336d`, n’était pas dans le tirage des 20 humains).
+
+### Défauts trouvés dans les 819 triplets
+
+La recherche du même défaut que `e32-05d39dee502398aa7d5f336d` (ancre validée seulement par une légende de figure, pas par le corps du texte) a été étendue aux 296 triplets hérités (`annotation_method: source_anchored_hybrid_mining`). **6 triplets au total** partagent exactement ce défaut : même question (« Quelle désignation figure sur la ligne de la carte S-37 ? »), même positif (`compressors_procedure_silex70`, page 1, même élément), 6 négatifs différents, tous en apprentissage. Aucun autre cas trouvé parmi les 296 ; les 69 autres triplets `category: table` issus des nouveaux faits (`source_fact_contrast`) n’en présentent aucun, car leur constructeur exige que l’élément positif soit réellement de type table (`kind == "table_row"`).
+
+Par ailleurs, le libellé interne `slot: "archive"` du générateur de faits (`recovery_facts_v1.txt`) mélange deux types de faits distincts : des faits d’archivage réel (séries, registres, classeurs — 8 valeurs) et des pseudonymes de personnes fictives (« alias Merle-4 », « Grive-2 », « alias Fennec-8 », « alias Loutre-7 », « Castor-3 » — 5 valeurs). Au total **55 triplets** utilisent ce libellé, dont **16 paires croisées** (positif d’un type, négatif de l’autre) et 12 paires alias-alias. La `category` réellement exposée dans le Triplet reste `documentation` pour les 55 (le libellé `archive` n’apparaît que dans les statistiques internes du générateur, pas dans le dataset) : aucun impact sur l’entraînement. Un triplet de ce lot a été lu durant la revue IA des 100 (`e32-94688d3f278261398b372aca`, positif « tableau du classeur », négatif « alias Merle-4 ») et confirmé solide : même équipement, document différent, aucune fuite de réponse. C’est une question de clarté du libellé interne du générateur, pas un défaut du dataset.
+
+### Nouvelle version exportée
+
+`exports/e32-validation-final/` retire les 6 triplets défectueux de `exports/e32-recovery-final/dataset_verified.jsonl` (0 refus humain, 1 correction IA directe + 5 trouvés par la recherche dédiée) et fusionne les 20 décisions humaines réelles dans le champ `human` :
+
+| Mesure | Avant (819) | Après (813) |
+| --- | ---: | ---: |
+| Apprentissage | 354 | 348 |
+| Validation | 74 | 74 |
+| Test | 391 | 391 |
+| Acceptés humainement | 24 | 44 |
+
+**813 > 800** : le lot reste dans la fourchette requise. Les contrôles de doublons, quasi-doublons et fuites entre ensembles sont monotones par suppression de lignes — le lot de 819 les avait tous passés à zéro, et en retirer des lignes ne peut pas introduire une nouvelle violation de ces contrôles par paires. Revérifié directement : 0 identifiant dupliqué, 0 triplet `(question, positif, négatif)` dupliqué, les 3 ensembles restent non vides, les 12 équipements restent tous représentés. L’ancienne version (`exports/e32-recovery-final/`) et les banques historiques (`exports/e32-final/`, E3.1) sont conservées intactes et non modifiées.
+
+### Corrections des propositions précédentes
+
+**Préfixe des questions : proposition de retrait annulée.** Le préfixe « Équipement (rôle, édition vX) : » est **conservé** dans le dataset. Il porte une information documentaire légitime, et 44 décisions humaines portent déjà sur les questions telles quelles — le retirer changerait leur nature sans certitude de bénéfice. **E3.5 prévoira deux scores séparés** (questions préfixées / reformulation sans préfixe des mêmes triplets) pour mesurer l’effet réel du préfixe avant d’envisager de le retirer.
+
+**Extension du train : reportée après E3.3.** Non appliquée et non décidée maintenant. La décision dépendra uniquement des résultats de validation obtenus en E3.3, pas d’une décision anticipée sur la seule disproportion de questions train/test.
+
+### Tests et publication
+
+La suite complète compte **563 réussites, zéro test ignoré et zéro échec**. Ruff et `git diff --check` ont réussi.
+
+![Suite pytest complète après E3.2-VALIDATION](screenshots/e32-validation-tests.png)
+
+### Conditions restantes avant E3.3
+
+- Revue humaine des 775 triplets encore en attente (sur le lot nettoyé de 813).
+- Décision sur les deux corrections proposées (score séparé préfixé/naturel en E3.5, extension du train après E3.3) une fois la validation disponible.
+- Accord du professeur avant tout protocole d’annotation automatique alternatif, et mesure de la mémoire d’entraînement réelle sur le GPU de 6 Go.
 
 ## E3.2-CORRECTIONS — Corrections finales et publication
 
@@ -53,9 +137,9 @@ Mesure indépendante du biais du préfixe de question (« Équipement (rôle, é
 
 ![Mesure du biais : triplets résolubles par le seul préfixe de la question](screenshots/e32-corrections-biais.png)
 
-**Correction proposée, non appliquée.** Retirer le préfixe « Équipement (rôle, édition vX) : » du texte de la question envoyée au reranker (`recovery_facts.build_facts`, ligne du `question = f"{model} (...) : {raw_question}"`), en le conservant uniquement comme métadonnée de preuve (`fact_proof`). Cela forcerait la lecture du passage pour distinguer positif et négatif sur l’ensemble des 375 triplets concernés, au prix de questions moins naturelles pour une éventuelle réutilisation humaine. Non appliqué : affecterait le dataset déjà exporté et nécessiterait une nouvelle revue de non-régression sur les 24 acceptations humaines existantes.
+**Correction de la proposition précédente : le préfixe est conservé.** E3.2-CORRECTIONS proposait de retirer le préfixe « Équipement (rôle, édition vX) : » du texte de la question. Cette proposition est annulée : le préfixe reste tel quel dans le dataset. Il porte une information documentaire légitime (équipement, rôle du document, édition) que la revue humaine et un futur usage du reranker peuvent vouloir exploiter ; le retirer changerait la nature des questions déjà acceptées par 44 décisions humaines sans certitude que cela améliore l'entraînement. À la place, **E3.5 prévoira deux scores séparés** : un score sur les questions telles quelles (préfixées) et un score sur une reformulation sans préfixe des mêmes triplets, pour mesurer explicitement l'écart de performance attribuable au raccourci du préfixe plutôt que de le supprimer à l'aveugle avant d'avoir mesuré son effet réel.
 
-**Extension du train proposée, non appliquée.** Le train ne couvre que 70 questions distinctes contre 105 en test, et reçoit la plus petite part des nouveaux triplets (105 sur 523). En s’appuyant sur la densité observée dans `recovery_facts_v1.txt` (69 éditions pour environ 127 faits, soit ~1,8 fait par fiche, et 217 faits pour 523 triplets, soit ~2,4 triplets par fait), ajouter 15 à 20 nouvelles fiches synthétiques sur les équipements déjà affectés au train par la partition E3.1 (Lagon 27, Dune 58 pour les pompes ; Cobalt 52, Mistral 68 pour les compresseurs), sans déplacer aucun équipement de test ou de validation, apporterait environ 30 à 40 faits et 70 à 100 triplets d’apprentissage supplémentaires. Non appliqué : nécessiterait de nouvelles fiches synthétiques et une nouvelle revue de couverture.
+**Extension du train, reportée après E3.3.** Le train ne couvre que 70 questions distinctes contre 105 en test, et reçoit la plus petite part des nouveaux triplets (105 sur 523). En s’appuyant sur la densité observée dans `recovery_facts_v1.txt` (69 éditions pour environ 127 faits, soit ~1,8 fait par fiche, et 217 faits pour 523 triplets, soit ~2,4 triplets par fait), ajouter 15 à 20 nouvelles fiches synthétiques sur les équipements déjà affectés au train par la partition E3.1 (Lagon 27, Dune 58 pour les pompes ; Cobalt 52, Mistral 68 pour les compresseurs), sans déplacer aucun équipement de test ou de validation, apporterait environ 30 à 40 faits et 70 à 100 triplets d’apprentissage supplémentaires. Cette extension n'est **pas appliquée et pas décidée maintenant** : elle est reportée après E3.3, et sa mise en œuvre dépendra uniquement des résultats de validation obtenus en E3.3 (si le déséquilibre train/test s'avère réellement limitant pour l'entraînement), pas d'une décision anticipée sur la seule disproportion de questions.
 
 ### Échantillon de 100 triplets préparé pour la revue
 
@@ -74,6 +158,10 @@ L’ouverture réelle de l’interface sur cet échantillon confirme 100 triplet
 Avec le correctif d’environnement et les dix nouveaux tests, la suite complète compte **563 réussites, zéro test ignoré et zéro échec** en 279,65 s. Ruff et `git diff --check` ont réussi.
 
 ![Suite pytest complète après les corrections E3.2](screenshots/e32-corrections-tests.png)
+
+### Limites du calcul d’accord IA/humain
+
+Lors de la revue d’un second tirage de 20 triplets (`exports/e32-corrections-20b/`, graine 20261231), l’assistant a commenté le contenu du triplet `e32-04b1f514e0b6fd4b1aaaa758` avant que la revue humaine de ce triplet n’ait lieu. Ce commentaire rend le verdict de l’assistant non indépendant de la décision humaine sur ce cas précis. **Ce triplet est exclu de tout calcul d’accord entre la revue IA et la revue humaine** (voir `excluded_from_ai_human_agreement` dans `exports/e32-corrections-20b/manifest.json`) ; sa décision humaine reste conservée dans le dataset. Toute mesure d’accord IA/humain sur ce tirage doit se limiter aux 19 autres triplets.
 
 ### Conditions restantes avant E3.3
 

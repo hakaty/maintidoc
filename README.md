@@ -374,11 +374,11 @@ Dix nouveaux tests couvrent `eval/reranker/recovery.py` et `recovery_facts.py`, 
 
 ![Répartition réelle des 819 triplets et des questions par ensemble](docs/screenshots/e32-corrections-repartition.png)
 
-**Biais du préfixe mesuré.** Les questions des triplets source-contrastés portent un préfixe explicite « Équipement (rôle, édition vX) : ... ». En comparant l’équipement et l’édition réels du positif et du négatif (via les catalogues documentaires, pas une heuristique sur le nom de fichier), **375 des 503 triplets préfixés (74,6 %), soit 45,8 % des 819 triplets**, sont résolubles par la seule différence d’équipement ou d’édition dans le préfixe, sans lire le passage. *Correction proposée, non appliquée* : retirer ce préfixe du texte envoyé au reranker et le conserver uniquement comme métadonnée de preuve, pour forcer la lecture du contenu.
+**Biais du préfixe mesuré.** Les questions des triplets source-contrastés portent un préfixe explicite « Équipement (rôle, édition vX) : ... ». En comparant l’équipement et l’édition réels du positif et du négatif (via les catalogues documentaires, pas une heuristique sur le nom de fichier), **375 des 503 triplets préfixés (74,6 %), soit 45,8 % des 819 triplets**, sont résolubles par la seule différence d’équipement ou d’édition dans le préfixe, sans lire le passage. *Correction apportée à la proposition précédente* : le préfixe est **conservé** (il porte une information documentaire légitime et 44 décisions humaines portent déjà sur les questions telles quelles) ; **E3.5 prévoira deux scores séparés**, un sur les questions préfixées et un sur une reformulation sans préfixe, pour mesurer l’effet réel du raccourci plutôt que de le supprimer à l’aveugle.
 
 ![Mesure du biais : triplets résolubles par le seul préfixe de la question](docs/screenshots/e32-corrections-biais.png)
 
-**Extension du train proposée, non appliquée.** Le train ne couvre que 70 questions contre 105 en test. En s’appuyant sur la densité observée (~1,8 fait par fiche, ~2,4 triplets par fait), ajouter 15 à 20 nouvelles fiches synthétiques sur les équipements déjà affectés au train par E3.1 (Lagon 27, Dune 58, Cobalt 52, Mistral 68 — sans déplacer aucun équipement de test ni de validation) apporterait environ 30 à 40 faits et 70 à 100 triplets d’apprentissage supplémentaires, rapprochant le train du test en volume et en diversité de questions.
+**Extension du train, reportée après E3.3.** Le train ne couvre que 70 questions contre 105 en test. En s’appuyant sur la densité observée (~1,8 fait par fiche, ~2,4 triplets par fait), ajouter 15 à 20 nouvelles fiches synthétiques sur les équipements déjà affectés au train par E3.1 (Lagon 27, Dune 58, Cobalt 52, Mistral 68 — sans déplacer aucun équipement de test ni de validation) apporterait environ 30 à 40 faits et 70 à 100 triplets d’apprentissage supplémentaires. Non appliquée et non décidée maintenant : reportée après E3.3, selon que la validation montre ou non que ce déséquilibre limite réellement l’entraînement.
 
 **Échantillon de revue préparé.** Un échantillon stratifié de 100 triplets (51 apprentissage, 23 validation, 26 test ; les 12 équipements représentés ; les 11 citations OCR/tableau de la reprise incluses) est prêt dans `exports/e32-corrections-sample/sample.jsonl`, sans aucune décision prise. Lancer la revue :
 
@@ -389,6 +389,34 @@ Dix nouveaux tests couvrent `eval/reranker/recovery.py` et `recovery_facts.py`, 
 ![Échantillon de 100 triplets ouvert dans l’interface de revue](docs/screenshots/e32-corrections-revue.png)
 
 Ruff et `git diff --check` ont réussi. Voir le [rapport E3.2-CORRECTIONS](docs/E3_2_REPORT.md#e32-corrections--corrections-finales-et-publication). La revue humaine des 795 triplets en attente reste à réaliser avant E3.3.
+
+## E3.2-VALIDATION — Revue IA des 100, revue humaine des 20, accord mesuré
+
+**Revue IA des 100 triplets.** Les 100 triplets de l’échantillon ont été relus réellement (question et les deux passages mélangés A/B, graine 20261231, sans script de mots-clés), puis comparés aux étiquettes réelles. **99 acceptés, 1 à corriger, 0 refusé.** Le seul cas à corriger (`e32-05d39dee502398aa7d5f336d`) présente une question qui suppose une ligne de tableau alors que le passage montré est un paragraphe de procédure ; l’ancre ne s’y retrouve que dans la légende d’une figure. Les 11 citations OCR/tableau ont été revérifiées avec les vrais outils du projet (OCR Tesseract réelle via PyMuPDF, détection de tableau `find_tables()`) : les 11 sont confirmées sur les PDF réels. Les verdicts sont figés dans `exports/e32-validation-ai-review.jsonl` (méthode `ai_review`, modèle `claude-sonnet-5`), sans écriture dans un journal humain.
+
+**Revue humaine des 20 triplets.** Les 20 décisions (toutes « accepté ») ont été lues depuis `exports/e32-corrections-20b/review.sqlite3` sans modification ; une sauvegarde a été faite avant lecture. Ajoutées aux 24 acceptations déjà connues, le dataset compte désormais **44 triplets acceptés humainement sur 819** (795 → 775 en attente après ces 20 décisions).
+
+![Les 20 décisions de la revue humaine, interface chargée](docs/screenshots/e32-validation-interface.png)
+
+**Accord IA/humain.** Sur les 20 triplets, 1 (`e32-04b1f514e0b6fd4b1aaaa758`) est exclu du calcul car commenté par l’assistant avant la revue humaine. Sur les **19 restants, accord de 19/19 (100 %), IC à 95 % exact (Clopper-Pearson) : 82,4 % – 100 %.** Aucun désaccord. L’échantillon est stratifié par ensemble, équipement et origine ; la répartition des 19 comparés est : 8 apprentissage / 4 validation / 7 test ; 4 lot préservé / 4 accord entre modèles / 11 nouveaux triplets ; catégories de 1 à 4 triplets chacune (IC par catégorie non calculé, trop étroit pour être informatif).
+
+![Résultats de la revue IA, de la revue humaine et de l’accord mesuré](docs/screenshots/e32-validation-resultats.png)
+
+**Limites.** Un seul relecteur humain. Les 12 premières décisions ont été prises en 1,6 à 6,3 s chacune (hors deux pauses de 108 s et 145 s), plus rapidement que les suivantes. Selon l’indication de l’utilisateur, 5 des 20 triplets ont été expliqués par une IA avant la décision humaine (1 identifié et exclu ci-dessus ; les 4 autres ne sont pas identifiés dans cette session). L’accord mesuré ne porte que sur des cas où les deux parties ont accepté : aucun désaccord ni refus n’a pu être observé pour calibrer la méthode sur un cas difficile.
+
+**Défauts trouvés dans les 819 triplets.** La recherche du même défaut (ancre validée seulement via une légende de figure, pas par le corps du passage) a été étendue aux 296 triplets hérités (`source_anchored_hybrid_mining`) : **6 triplets au total** partagent exactement ce défaut (même question « Quelle désignation figure sur la ligne de la carte S-37 ? », même positif, 6 négatifs différents, tous en apprentissage). Aucun autre cas trouvé. Par ailleurs, le libellé interne « archive » du générateur de faits regroupe deux types différents : 8 faits d’archivage réel (séries, registres) et 5 pseudonymes de personnes fictives (dont « alias Merle-4 » et « Grive-2 »), pour 55 triplets au total (16 paires croisées entre les deux types). La catégorie exposée (`category`) de ces 55 triplets reste `documentation` dans tous les cas — aucun impact sur l’entraînement — et un échantillon vérifié directement montre que les négatifs issus de ce mélange restent difficiles (même équipement, document différent, aucune fuite). C’est une question de clarté du libellé interne, pas un défaut du dataset.
+
+**Nouvelle version exportée.** `exports/e32-validation-final/` retire les 6 triplets défectueux (0 refus humain, 1 correction IA + 5 trouvés par la recherche) : **813 triplets** (348 apprentissage, 74 validation, 391 test), toujours au-dessus du seuil de 800. Les contrôles de doublons et de fuites sont monotones par suppression de lignes (le lot de 819 les avait tous passés à zéro ; en retirer ne peut pas en introduire) et ont été revérifiés directement : 0 doublon, 3 ensembles non vides, 12 équipements toujours couverts. L’ancienne version (`exports/e32-recovery-final/`) et les banques historiques sont conservées intactes.
+
+**Préfixe des questions : proposition précédente annulée.** Le préfixe « Équipement (rôle, édition) » est **conservé** (il porte une information documentaire légitime et 44 décisions humaines portent déjà sur les questions telles quelles). **E3.5 prévoira deux scores séparés** : un sur les questions préfixées, un sur une reformulation sans préfixe des mêmes triplets, pour mesurer l’effet réel du préfixe plutôt que de le supprimer à l’aveugle.
+
+**Extension du train : reportée après E3.3.** Non appliquée et non décidée : la décision dépendra uniquement des résultats de validation d’E3.3.
+
+La suite complète compte **563 réussites, zéro test ignoré et zéro échec**. Ruff et `git diff --check` ont réussi.
+
+![Suite pytest complète après E3.2-VALIDATION](docs/screenshots/e32-validation-tests.png)
+
+`human_gate` reste faux : 775 triplets restent en attente de décision humaine sur 819, et l’accord du professeur est attendu avant tout protocole d’annotation automatique alternatif. Voir le [rapport E3.2-VALIDATION](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré).
 
 ## Avancement
 
@@ -411,7 +439,7 @@ Ruff et `git diff --check` ont réussi. Voir le [rapport E3.2-CORRECTIONS](docs/
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-RECOVERY, 819 triplets reconstruits, 24 déjà acceptés humainement, 795 en attente](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). |
+| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-VALIDATION, 813 triplets nettoyés, 44 acceptés humainement, 775 en attente](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I
