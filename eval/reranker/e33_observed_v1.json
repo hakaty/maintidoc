@@ -1,0 +1,292 @@
+{
+  "protocol": "e33-corrections-v1",
+  "trainer_libraries": {
+    "sentence-transformers": "6.2.0",
+    "transformers": "5.22.1",
+    "torch": "2.14.1+cu126"
+  },
+  "ranking_plan": {
+    "validation_sha256": "4335c4f4d29123dc2c9b9f826fb654072ba0f860b9c12903d70020d98da27131",
+    "model": {
+      "id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+      "max_length": 256
+    },
+    "k": 20,
+    "query_reformulation": false,
+    "ranking": "pgvector_hybrid_M10",
+    "embedding_model": "BAAI/bge-m3",
+    "content_types": [
+      "text",
+      "table_row",
+      "image_description"
+    ],
+    "metric_scope": "known_judgments_only_positions_preserved",
+    "judgment_policy": "existing_validation_labels_and_exact_source; unknown_remains_unjudged",
+    "equipment": [
+      "brume90",
+      "opale31",
+      "quartz83"
+    ]
+  },
+  "baseline": {
+    "provisional": true,
+    "questions": 29,
+    "metrics": {
+      "recall_at_5": {
+        "hybrid": 0.9310344827586207,
+        "reranked": 0.9655172413793104,
+        "questions_improved": 1,
+        "questions_degraded": 0,
+        "paired_bootstrap_95_delta_mean": [
+          0.0,
+          0.10344827586206896
+        ]
+      },
+      "recall_at_10": {
+        "hybrid": 1.0,
+        "reranked": 1.0,
+        "questions_improved": 0,
+        "questions_degraded": 0,
+        "paired_bootstrap_95_delta_mean": [
+          0.0,
+          0.0
+        ]
+      },
+      "recall_at_20": {
+        "hybrid": 1.0,
+        "reranked": 1.0,
+        "questions_improved": 0,
+        "questions_degraded": 0,
+        "paired_bootstrap_95_delta_mean": [
+          0.0,
+          0.0
+        ]
+      },
+      "mrr_at_10": {
+        "hybrid": 0.7586206896551724,
+        "reranked": 0.896551724137931,
+        "questions_improved": 9,
+        "questions_degraded": 1,
+        "paired_bootstrap_95_delta_mean": [
+          0.028735632183908042,
+          0.25
+        ]
+      },
+      "ndcg_at_5": {
+        "hybrid": 0.7936552373794509,
+        "reranked": 0.9100961814039439,
+        "questions_improved": 9,
+        "questions_degraded": 1,
+        "paired_bootstrap_95_delta_mean": [
+          0.022022306339765995,
+          0.20873522613525977
+        ]
+      },
+      "ndcg_at_10": {
+        "hybrid": 0.8182212502834524,
+        "reranked": 0.9223791878559446,
+        "questions_improved": 9,
+        "questions_degraded": 1,
+        "paired_bootstrap_95_delta_mean": [
+          0.017220931884236353,
+          0.1875616723177494
+        ]
+      },
+      "first_known_relevant": {
+        "hybrid": 18,
+        "reranked": 24,
+        "questions_improved": 7,
+        "questions_degraded": 1,
+        "paired_bootstrap_95_delta_mean": [
+          0.034482758620689655,
+          0.3793103448275862
+        ]
+      }
+    },
+    "coverage": {
+      "existing_source_verified_triplet": 93,
+      "unjudged": 479,
+      "human_export": 8
+    },
+    "known_positive_misses_at_20": 0,
+    "known_positive_drop_at_5_after_reranking": 0,
+    "latency_ms": {
+      "p50": 43.491399846971035,
+      "p95": 60.042699938639984
+    },
+    "gpu_peak_allocated_mib": 483.16650390625,
+    "gpu_peak_reserved_mib": 524.0,
+    "strata": {
+      "alarm": {
+        "n": 5,
+        "mrr_delta": 0.0
+      },
+      "centrifugal_pumps": {
+        "n": 24,
+        "mrr_delta": 0.16666666666666666
+      },
+      "documentation": {
+        "n": 6,
+        "mrr_delta": 0.2916666666666667
+      },
+      "figure": {
+        "n": 5,
+        "mrr_delta": 0.16666666666666669
+      },
+      "industrial_compressors": {
+        "n": 5,
+        "mrr_delta": 0.0
+      },
+      "pressure": {
+        "n": 1,
+        "mrr_delta": 0.0
+      },
+      "procedure": {
+        "n": 2,
+        "mrr_delta": 0.125
+      },
+      "symptom": {
+        "n": 6,
+        "mrr_delta": 0.3055555555555556
+      },
+      "table": {
+        "n": 3,
+        "mrr_delta": -0.22222222222222224
+      },
+      "technical": {
+        "n": 1,
+        "mrr_delta": 0.0
+      }
+    },
+    "questions_with_multiple_known_positives": 0,
+    "unknown_hybrid_top5": 94,
+    "unknown_reranked_top5": 94,
+    "ocr_candidates": 28
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "vram_mib": 6144,
+    "train_sha256": "5624fe8c24b049e8b506b38afcdf4816b2f06771939fb9c2959437f8ff37e010",
+    "sample_sha256": "5c95baebd4dd299154a5997a3647a5525e734e1c729db44b51baeff9f64901a2",
+    "seed": 20261231,
+    "runs": [
+      {
+        "configuration": "A",
+        "batch": 2,
+        "accumulation": 8,
+        "warmup_examples": 32,
+        "measured_examples": 64,
+        "measured_tokens": 16429,
+        "steps_with_warmup": 6,
+        "optimizer_steps_applied": [
+          6,
+          6
+        ],
+        "oom": 0,
+        "warmup_seconds": [
+          2.143218799959868,
+          2.261151700047776
+        ],
+        "repetition_examples_per_second": [
+          19.59251667518869,
+          18.041884911283507
+        ],
+        "peak_allocated_mib": 2547.08642578125,
+        "peak_reserved_mib": 2782.0,
+        "seconds_per_mini_batch": 0.10191318905344815,
+        "seconds_per_optimizer_step": 0.8517318125232123,
+        "examples_per_second": 18.817200793236097,
+        "tokens_per_second": 4830.434247376184,
+        "epoch_seconds_estimate_no_eval_or_save": 17.673435109856655
+      },
+      {
+        "configuration": "B",
+        "batch": 4,
+        "accumulation": 4,
+        "warmup_examples": 32,
+        "measured_examples": 64,
+        "measured_tokens": 16429,
+        "steps_with_warmup": 6,
+        "optimizer_steps_applied": [
+          6,
+          6
+        ],
+        "oom": 0,
+        "warmup_seconds": [
+          1.2502961999271065,
+          1.6984564000740647
+        ],
+        "repetition_examples_per_second": [
+          35.284190727931275,
+          36.21639614037847
+        ],
+        "peak_allocated_mib": 2556.74267578125,
+        "peak_reserved_mib": 2846.0,
+        "seconds_per_mini_batch": 0.10274598746764241,
+        "seconds_per_optimizer_step": 0.44762486245599575,
+        "examples_per_second": 35.75029343415487,
+        "tokens_per_second": 9177.212044214537,
+        "epoch_seconds_estimate_no_eval_or_save": 9.288215895961912
+      },
+      {
+        "configuration": "C",
+        "batch": 8,
+        "accumulation": 2,
+        "warmup_examples": 32,
+        "measured_examples": 64,
+        "measured_tokens": 16429,
+        "steps_with_warmup": 6,
+        "optimizer_steps_applied": [
+          6,
+          6
+        ],
+        "oom": 0,
+        "warmup_seconds": [
+          1.1517595001496375,
+          0.9050928000360727
+        ],
+        "repetition_examples_per_second": [
+          60.51826899942431,
+          61.372407871135906
+        ],
+        "peak_allocated_mib": 2587.22509765625,
+        "peak_reserved_mib": 3060.0,
+        "seconds_per_mini_batch": 0.11288654373493046,
+        "seconds_per_optimizer_step": 0.26254322499153204,
+        "examples_per_second": 60.94533843528011,
+        "tokens_per_second": 15644.858830519013,
+        "epoch_seconds_estimate_no_eval_or_save": 5.44777191857429
+      },
+      {
+        "configuration": "D",
+        "batch": 4,
+        "accumulation": 8,
+        "warmup_examples": 32,
+        "measured_examples": 64,
+        "measured_tokens": 16429,
+        "steps_with_warmup": 3,
+        "optimizer_steps_applied": [
+          3,
+          3
+        ],
+        "oom": 0,
+        "warmup_seconds": [
+          1.3065983999986202,
+          1.1201529002282768
+        ],
+        "repetition_examples_per_second": [
+          33.89256775983903,
+          39.41685473312116
+        ],
+        "peak_allocated_mib": 2553.29833984375,
+        "peak_reserved_mib": 2850.0,
+        "seconds_per_mini_batch": 0.1051859812650946,
+        "seconds_per_optimizer_step": 0.8779976250370964,
+        "examples_per_second": 36.6547112464801,
+        "tokens_per_second": 9409.378922944086,
+        "epoch_seconds_estimate_no_eval_or_save": 9.109225359759876
+      }
+    ]
+  }
+}

@@ -418,6 +418,30 @@ La suite complète compte **563 réussites, zéro test ignoré et zéro échec**
 
 `human_gate` reste faux : 769 triplets restent en attente de décision humaine sur 813 (813 − 44), et l’accord du professeur est attendu avant tout protocole d’annotation automatique alternatif. Voir le [rapport E3.2-VALIDATION](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré).
 
+## E3.3-CORRECTIONS — Fine-tuning gardé et baseline de classement
+
+Le Trainer évalue et sauvegarde par époque, avec les véritables pas d’optimiseur et les mini-lots incomplets. Les probes exigent un choix explicite et de 1 à 10 pas. Le lancement complet exige un accord écrit, des décisions humaines liées au contenu exact et des données conformes au manifeste et aux partitions gelées. RankNet utilise uniquement le contraste explicite de chaque triplet.
+
+![Tests réels de cadence, accumulation et arrêt anticipé](docs/screenshots/e33-correct-epochs.png)
+
+Le lancement complet a été refusé avant l’ouverture du lot, avec `authorization.start_training = false`.
+
+![Refus réel du lancement complet](docs/screenshots/e33-correct-guard.png)
+
+Huit probes isolés sur la RTX 3060 Laptop ont testé les quatre configurations sur les mêmes exemples. Le lot 8 avec accumulation 2 atteint **60,95 exemples/s** pour **3 060 Mio réservés**. Aucun poids adapté n’a été enregistré par ces probes.
+
+![Probes CUDA synchronisés et débits par exemple](docs/screenshots/e33-correct-gpu.png)
+
+Sur les **29 questions de validation**, le reranker préentraîné fait passer le **MRR@10 de 0,759 à 0,897** sur les preuves connues. La mesure reste provisoire avec **479 candidats sans jugement sur 580**. Le test réservé reste hors de cette évaluation.
+
+![Comparaison réelle des deux classements sur les candidats hybrides](docs/screenshots/e33-correct-baseline.png)
+
+La relance intégrale a donné **593 tests réussis**, zéro échec et zéro test ignoré. Ruff et `git diff --check` ont réussi.
+
+![Résultat réel de la suite pytest E3.3-CORRECTIONS](docs/screenshots/e33-correct-tests.png)
+
+L’accord écrit du professeur et la validation humaine restent nécessaires. [Rapport E3.3-CORRECTIONS](docs/E3_3_CORRECTIONS_REPORT.md)
+
 ## E3.3-PRÉPARATION — Préparer l’entraînement du reranker, sans l’exécuter
 
 **Le modèle reste non adapté à MaintiDoc.** Cette étape prépare uniquement l’entraînement ; `start_training` reste `false`, `human_gate` est inchangé, et aucun entraînement complet n’a été lancé.

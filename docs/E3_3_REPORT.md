@@ -1,5 +1,7 @@
 # E3.3-PRÉPARATION — Préparer l'entraînement du reranker
 
+La [vérification E3.3-CORRECTIONS](E3_3_CORRECTIONS_REPORT.md) corrige la cadence d’évaluation, le contrôle des probes, les autorisations, la reprise et la construction des mini-lots. Ses mesures GPU normalisées par exemple remplacent les extrapolations ci-dessous. La mesure historique par paires reste documentée et une baseline sur candidats réellement récupérés la complète.
+
 **IMPORTANT : le modèle reste non adapté à MaintiDoc.** Cette étape prépare uniquement l'entraînement : code gardé, données vérifiées, mémoire mesurée. `authorization.start_training` reste `false` dans `eval/reranker/auto_experiment_profile.json`, `human_gate` est inchangé, et **aucun entraînement complet n'a été lancé**. Les résultats ci-dessous décrivent le point de contrôle générique MS MARCO tel quel, avant tout réglage fin.
 
 Reprise à partir du commit `b335d0495cbe260e46a0256ee96a161a1abd22a1`.

@@ -1,19 +1,10 @@
-"""Gated, deterministic training entry point for the MaintiDoc reranker.
-
-Never starts a full training run on its own: `authorization.start_training`
-in the profile must be `true` *and* `--professor-approval` must carry a
-written reference. A bounded probe (`--max-steps` <= 10) is exempt from
-both gates -- it exists only to measure GPU memory / smoke-test the code,
-never to produce a model worth keeping or a score worth publishing.
-
-The dataset loader refuses to open anything named like the test split and
-re-checks every row's `split` field, so a misconfigured path can never
-leak test triplets into training.
-"""
+"""Train the reranker only after validating the dataset and written approvals."""
 
 import argparse
 import json
+import math
 import random
+import re
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -26,22 +17,29 @@ from sentence_transformers.cross_encoder import (
     CrossEncoderTrainer,
     CrossEncoderTrainingArguments,
 )
-from sentence_transformers.cross_encoder.losses import MultipleNegativesRankingLoss
+from sentence_transformers.cross_encoder.losses import RankNetLoss
 from transformers import EarlyStoppingCallback, TrainerCallback
 
 from app.corpus.manifest import sha256_file
+from eval.reranker.training_batches import ConflictFreeSampler
+from eval.reranker.training_safety import (
+    PROBE_STEP_LIMIT,
+    ResumeContractCallback,
+    TestSplitRefusedError,
+    build_resume_contract,
+    enforce_mode,
+    is_probe_run,
+    ownership,
+    refuse_test_split,
+    require_checkpoint,
+    require_human_approval,
+    verify_frozen_boundaries,
+)
+from eval.reranker.training_safety import (
+    ProfessorApprovalRequiredError as ProfessorApprovalRequiredError,
+)
 
-CONFIG_SCHEMA_VERSION = 1
-FORBIDDEN_SPLIT = "test"
-PROBE_STEP_LIMIT = 10
-
-
-class TestSplitRefusedError(ValueError):
-    pass
-
-
-class ProfessorApprovalRequiredError(ValueError):
-    pass
+CONFIG_SCHEMA_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -71,48 +69,61 @@ def load_profile(path: Path) -> dict:
     return profile
 
 
-def refuse_test_split(path: Path) -> None:
-    stem_parts = path.stem.lower().replace("-", "_").split("_")
-    if path.name.lower() == f"{FORBIDDEN_SPLIT}.jsonl" or FORBIDDEN_SPLIT in stem_parts:
-        raise TestSplitRefusedError(
-            f"Lecture refusée : {path.name} ressemble à l'ensemble de test. "
-            "L'entraînement ne doit jamais lire ce fichier."
-        )
-
-
-def load_split(path: Path, *, expected_sha256: str) -> list[dict]:
-    refuse_test_split(path)
-    actual = sha256_file(path)
-    if actual != expected_sha256:
-        raise ValueError(
-            f"Empreinte inattendue pour {path.name} : attendu {expected_sha256}, obtenu {actual}."
-        )
+def load_split(
+    path: Path,
+    *,
+    expected_sha256: str,
+    expected_split: str | None = None,
+    reserved: Path | None = None,
+) -> list[dict]:
+    refuse_test_split(path, reserved)
+    if not path.is_file() or sha256_file(path) != expected_sha256:
+        raise ValueError(f"Empreinte incoherente pour {path.name}.")
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    if not rows:
+        raise ValueError(f"Ensemble vide : {path.name}.")
     for row in rows:
-        if row["triplet"]["split"] == FORBIDDEN_SPLIT:
-            raise TestSplitRefusedError(
-                f"Triplet de l'ensemble de test détecté dans {path.name} "
-                f"({row['triplet']['triplet_id']})."
-            )
+        split = row["triplet"]["split"]
+        if split == "test":
+            raise TestSplitRefusedError(f"Triplet de test detecte dans {path.name}.")
+        if split not in {"train", "validation"} or (expected_split and split != expected_split):
+            raise ValueError(f"Ensemble inattendu dans {path.name}.")
     return rows
 
 
 def check_no_cross_split_leak(train_rows: list[dict], validation_rows: list[dict]) -> None:
-    train_ids = {r["triplet"]["triplet_id"] for r in train_rows}
-    validation_ids = {r["triplet"]["triplet_id"] for r in validation_rows}
-    overlap = train_ids & validation_ids
-    if overlap:
-        raise ValueError(
-            f"Fuite détectée : {len(overlap)} triplets présents dans les deux ensembles."
-        )
-    train_questions = {r["triplet"]["question"] for r in train_rows}
-    validation_questions = {r["triplet"]["question"] for r in validation_rows}
-    question_overlap = train_questions & validation_questions
-    if question_overlap:
-        raise ValueError(
-            f"Fuite détectée : {len(question_overlap)} questions présentes dans "
-            "l'apprentissage et la validation."
-        )
+    train, validation = ownership(train_rows), ownership(validation_rows)
+    if any(train[key] & validation[key] for key in train):
+        raise ValueError("Fuite detectee entre train et validation : provenance partagee.")
+
+
+def read_manifest(profile: dict) -> dict:
+    dataset = profile["dataset"]
+    path = Path(dataset["manifest"])
+    reserved = Path(dataset["test"]) if dataset.get("test") else None
+    refuse_test_split(path, reserved)
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        for split in ("train", "validation"):
+            if not re.fullmatch("[0-9a-f]{64}", manifest["files"][f"{split}.jsonl"]):
+                raise ValueError("Empreinte du manifeste invalide.")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ValueError("Manifeste du dataset absent ou incoherent.") from error
+    if dataset.get("test_used_for_selection") is not False:
+        raise ValueError("Le profil doit exclure le test de toute selection.")
+    return manifest
+
+
+def load_allowed_split(profile: dict, manifest: dict, split: str) -> list[dict]:
+    if split not in {"train", "validation"}:
+        raise TestSplitRefusedError("Seuls train et validation peuvent etre lus.")
+    dataset = profile["dataset"]
+    return load_split(
+        Path(dataset[split]),
+        expected_sha256=manifest["files"][f"{split}.jsonl"],
+        expected_split=split,
+        reserved=Path(dataset["test"]) if dataset.get("test") else None,
+    )
 
 
 def cap_negatives_per_question(
@@ -138,11 +149,12 @@ def cap_negatives_per_question(
 
 
 def to_dataset(rows: list[dict]) -> Dataset:
+    triplets = [record["triplet"] for record in rows]
     return Dataset.from_dict(
         {
-            "question": [r["triplet"]["question"] for r in rows],
-            "positive": [r["triplet"]["positive_text"] for r in rows],
-            "negative": [r["triplet"]["negative_text"] for r in rows],
+            "query": [row["question"] for row in triplets],
+            "docs": [[row["positive_text"], row["negative_text"]] for row in triplets],
+            "labels": [[1.0, 0.0] for _ in triplets],
         }
     )
 
@@ -189,19 +201,16 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help=(
-            "Référence écrite de l'accord du professeur "
-            "(obligatoire pour un entraînement complet)."
+            "Référence écrite de l'accord du professeur (obligatoire pour un entraînement complet)."
         ),
     )
     parser.add_argument(
         "--max-steps",
         type=int,
         default=None,
-        help=(
-            f"Limite de pas. Une valeur <= {PROBE_STEP_LIMIT} est un essai jetable qui "
-            "ne nécessite ni accord ni authorization.start_training."
-        ),
+        help=(f"Pas d optimiseur. Avec --probe, choisir de 1 a {PROBE_STEP_LIMIT}."),
     )
+    parser.add_argument("--probe", action="store_true")
     parser.add_argument("--resume", type=Path, default=None)
     parser.add_argument("--max-negatives-per-question", type=int, default=8)
     parser.add_argument("--early-stopping-patience", type=int, default=3)
@@ -209,21 +218,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def is_probe_run(max_steps: int | None) -> bool:
-    return max_steps is not None and max_steps <= PROBE_STEP_LIMIT
-
-
-def enforce_gates(profile: dict, args: argparse.Namespace) -> None:
-    if is_probe_run(args.max_steps):
-        return
-    if not profile["authorization"].get("start_training"):
-        raise ProfessorApprovalRequiredError(
-            "Entraînement complet refusé : authorization.start_training est faux dans le profil."
-        )
-    if not args.professor_approval:
-        raise ProfessorApprovalRequiredError(
-            "Entraînement complet refusé : fournir --professor-approval avec une référence écrite."
-        )
+def enforce_gates(profile: dict, args: argparse.Namespace):
+    probe = enforce_mode(profile, args)
+    manifest = read_manifest(profile)
+    train = load_allowed_split(profile, manifest, "train")
+    validation = [] if probe else load_allowed_split(profile, manifest, "validation")
+    verify_frozen_boundaries(train + validation)
+    if not probe:
+        check_no_cross_split_leak(train, validation)
+        require_human_approval(profile, train + validation)
+    return manifest, train, validation
 
 
 def build_config(profile: dict, args: argparse.Namespace) -> TrainConfig:
@@ -248,95 +252,111 @@ def build_config(profile: dict, args: argparse.Namespace) -> TrainConfig:
     )
 
 
-def load_train_and_validation(profile: dict, *, max_negatives_per_question: int, seed: int):
-    dataset = profile["dataset"]
-    manifest = json.loads(Path(dataset["manifest"]).read_text(encoding="utf-8"))
-    train_rows = load_split(
-        Path(dataset["train"]), expected_sha256=manifest["files"]["train.jsonl"]
-    )
-    validation_rows = load_split(
-        Path(dataset["validation"]), expected_sha256=manifest["files"]["validation.jsonl"]
-    )
-    check_no_cross_split_leak(train_rows, validation_rows)
-    train_rows, train_cap_report = cap_negatives_per_question(
-        train_rows, max_per_question=max_negatives_per_question, seed=seed
-    )
-    return train_rows, validation_rows, train_cap_report
-
-
-def run(argv=None) -> dict:
-    args = build_parser().parse_args(argv)
-    profile = load_profile(args.profile)
-    enforce_gates(profile, args)
-    set_all_seeds(args.seed)
-
-    config = build_config(profile, args)
-    args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "config.json").write_text(
-        json.dumps(asdict(config), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-
-    train_rows, validation_rows, cap_report = load_train_and_validation(
-        profile, max_negatives_per_question=args.max_negatives_per_question, seed=args.seed
-    )
-    train_dataset = to_dataset(train_rows)
-    validation_dataset = to_dataset(validation_rows)
-
-    model = CrossEncoder(
-        config.model_id,
-        revision=config.model_revision,
-        cache_folder="models",
-        max_length=config.max_seq_length,
-    )
-    loss = MultipleNegativesRankingLoss(model)
-    steps_per_epoch = max(1, len(train_dataset) // config.train_batch_size)
-
-    training_args = CrossEncoderTrainingArguments(
-        output_dir=str(args.output / "checkpoints"),
+def trainer_arguments(config: TrainConfig, max_steps: int | None):
+    strategy = "no" if config.is_probe else "epoch"
+    return CrossEncoderTrainingArguments(
+        output_dir=str(Path(config.output_dir) / "checkpoints"),
         num_train_epochs=config.num_train_epochs,
         per_device_train_batch_size=config.train_batch_size,
         gradient_accumulation_steps=config.gradient_accumulation_steps,
         fp16=config.fp16 and torch.cuda.is_available(),
         seed=config.seed,
-        max_steps=args.max_steps if args.max_steps is not None else -1,
-        eval_strategy="steps" if not config.is_probe else "no",
-        eval_steps=steps_per_epoch if not config.is_probe else None,
-        save_strategy="steps" if not config.is_probe else "no",
-        save_steps=steps_per_epoch if not config.is_probe else None,
+        max_steps=max_steps if max_steps is not None else -1,
+        eval_strategy=strategy,
+        save_strategy=strategy,
         load_best_model_at_end=not config.is_probe,
-        metric_for_best_model="eval_loss",
-        greater_is_better=False,
+        metric_for_best_model="eval_loss" if not config.is_probe else None,
+        greater_is_better=False if not config.is_probe else None,
+        restore_callback_states_from_checkpoint=not config.is_probe,
         dataloader_num_workers=0,
+        batch_sampler=ConflictFreeSampler,
+        logging_steps=1,
         report_to=[],
     )
 
+
+def run(argv=None) -> dict:
+    args = build_parser().parse_args(argv)
+    profile = load_profile(args.profile)
+    manifest, train_rows, validation_rows = enforce_gates(profile, args)
+    config = build_config(profile, args)
+    contract = build_resume_contract(config, manifest, args)
+    resume_from = (
+        require_checkpoint(
+            args.resume,
+            contract,
+            fp16=config.fp16 and torch.cuda.is_available(),
+        )
+        if args.resume is not None
+        else None
+    )
+    if config.is_probe and not args.output.resolve().is_relative_to(
+        Path("exports/e33-corrections/probes").resolve()
+    ):
+        raise ValueError(
+            "Un probe exige un dossier de sortie isole sous exports/e33-corrections/probes."
+        )
+    args.output.mkdir(parents=True, exist_ok=not config.is_probe)
+    set_all_seeds(args.seed)
+    train_rows, cap_report = cap_negatives_per_question(
+        train_rows,
+        max_per_question=args.max_negatives_per_question,
+        seed=args.seed,
+    )
+    (args.output / "config.json").write_text(
+        json.dumps(asdict(config), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    model = CrossEncoder(
+        config.model_id,
+        revision=config.model_revision,
+        cache_folder="models",
+        max_length=config.max_seq_length,
+        local_files_only=True,
+    )
+    training_args = trainer_arguments(config, args.max_steps)
     callbacks = [JsonJournalCallback(args.output / "journal.json")]
     if not config.is_probe:
-        callbacks.append(EarlyStoppingCallback(early_stopping_patience=config.early_stopping_patience))
-
+        callbacks.extend(
+            [
+                EarlyStoppingCallback(early_stopping_patience=config.early_stopping_patience),
+                ResumeContractCallback(contract),
+            ]
+        )
     trainer = CrossEncoderTrainer(
         model=model,
         args=training_args,
-        train_dataset=train_dataset,
-        eval_dataset=validation_dataset if not config.is_probe else None,
-        loss=loss,
+        train_dataset=to_dataset(train_rows),
+        eval_dataset=to_dataset(validation_rows) if not config.is_probe else None,
+        loss=RankNetLoss(model, reduction_log="natural"),
         callbacks=callbacks,
     )
-
-    resume_from = str(args.resume) if args.resume and args.resume.exists() else None
-    trainer.train(resume_from_checkpoint=resume_from)
-
+    mini_batches = len(trainer.get_train_dataloader())
+    trainer.train(resume_from_checkpoint=str(resume_from) if resume_from else None)
     if not config.is_probe:
         model.save_pretrained(str(args.output / "model"))
-
     summary = {
         "config": asdict(config),
         "train_examples": len(train_rows),
         "validation_examples": len(validation_rows),
         "negative_cap_report": cap_report,
+        "schedule": {
+            "mini_batches_per_process": mini_batches,
+            "optimizer_steps_per_epoch": math.ceil(
+                mini_batches / config.gradient_accumulation_steps
+            ),
+            "eval_strategy": str(training_args.eval_strategy.value),
+            "save_strategy": str(training_args.save_strategy.value),
+            "metric_for_best_model": training_args.metric_for_best_model,
+            "greater_is_better": training_args.greater_is_better,
+            "load_best_model_at_end": training_args.load_best_model_at_end,
+            "best_checkpoint": trainer.state.best_model_checkpoint,
+            "global_step": trainer.state.global_step,
+        },
     }
     (args.output / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
     return summary
 

@@ -31,8 +31,13 @@ def make_fake_model(tmp_path: Path) -> Path:
 
 
 def make_row(question, answer_word, negative_word, *, split="train"):
-    positive = ("doc-pos", "v1", 1, f"p-{abs(hash((question, answer_word))) % 10**8}")
-    negative = ("doc-neg", "v1", 1, f"n-{abs(hash((question, negative_word))) % 10**8}")
+    equipment, positive_doc, negative_doc = {
+        "train": ("silex70", "compressors_datasheet_silex70", "compressors_report_silex70"),
+        "validation": ("brume90", "pumps_datasheet_brume90", "pumps_report_brume90"),
+        "test": ("demo-reserved", "fictional-reserved-pos", "fictional-reserved-neg"),
+    }[split]
+    positive = (positive_doc, "v1", 1, f"p-{abs(hash((question, answer_word))) % 10**8}")
+    negative = (negative_doc, "v1", 1, f"n-{abs(hash((question, negative_word))) % 10**8}")
     triplet = {
         "triplet_id": triplet_id(question, positive, negative),
         "question": question,
@@ -47,7 +52,7 @@ def make_row(question, answer_word, negative_word, *, split="train"):
         "negative_page": negative[2],
         "negative_element_id": negative[3],
         "equipment_family": "demo_family",
-        "equipment_group_id": "demo1",
+        "equipment_group_id": equipment,
         "category": "technical",
         "negative_type": "other_model",
         "split": split,
@@ -144,6 +149,11 @@ def make_profile(tmp_path: Path, *, manifest_path: Path, train_path: Path, valid
         },
     }
     tmp_path.mkdir(parents=True, exist_ok=True)
+    from app.corpus.manifest import sha256_file
+
+    approval = tmp_path / "professor-fixture.txt"
+    approval.write_text("Synthetic unit-test fixture", encoding="utf-8")
+    profile["authorization"]["professor_approval_sha256"] = sha256_file(approval)
     profile_path = tmp_path / "profile.json"
     profile_path.write_text(json.dumps(profile), encoding="utf-8")
     return profile_path
@@ -162,7 +172,7 @@ def test_load_split_refuses_a_file_named_like_the_test_split(tmp_path):
 
 def test_load_split_refuses_rows_whose_split_field_is_test(tmp_path):
     data_dir, _, _, _, _ = make_dataset(tmp_path)
-    renamed = data_dir / "not_named_test.jsonl"
+    renamed = data_dir / "renamed.jsonl"
     renamed.write_bytes((data_dir / "test.jsonl").read_bytes())
     from app.corpus.manifest import sha256_file
 
@@ -208,9 +218,10 @@ def test_full_run_refused_without_approval_or_start_training_flag(tmp_path):
         tr.enforce_gates(profile_false, with_approval_but_flag_false)
 
     both_present = argparse.Namespace(
-        max_steps=None, professor_approval="Référence : accord écrit du professeur, 2027-01-15"
+        max_steps=None, professor_approval=tmp_path / "b" / "professor-fixture.txt",
     )
-    tr.enforce_gates(profile_true, both_present)  # does not raise
+    with pytest.raises(tr.ProfessorApprovalRequiredError, match="SQLite"):
+        tr.enforce_gates(profile_true, both_present)
 
 
 def test_probe_run_bypasses_gates(tmp_path):
@@ -229,7 +240,10 @@ def test_probe_run_bypasses_gates(tmp_path):
     )
     import argparse
 
-    tr.enforce_gates(profile, argparse.Namespace(max_steps=10, professor_approval=None))
+    _, rows, validation = tr.enforce_gates(
+        profile, argparse.Namespace(max_steps=10, professor_approval=None, probe=True)
+    )
+    assert len(rows) == 6 and validation == []
 
 
 # ---------------------------------------------------------------------------
@@ -273,7 +287,9 @@ def test_check_no_cross_split_leak_detects_shared_question(tmp_path):
 
 
 @pytest.fixture
-def tiny_profile_path(tmp_path):
+def tiny_profile_path(tmp_path, monkeypatch):
+    # Exercise the actual Trainer on tiny data; production human gating is tested separately.
+    monkeypatch.setattr(tr, "require_human_approval", lambda profile, rows: None)
     model_dir = make_fake_model(tmp_path)
     _, manifest_path, train_path, validation_path, test_path = make_dataset(
         tmp_path, n_questions=8
@@ -298,7 +314,7 @@ def test_training_run_is_reproducible_with_a_fixed_seed(tmp_path, tiny_profile_p
                 "--output",
                 str(output),
                 "--professor-approval",
-                "Référence : test unitaire, pas un accord réel.",
+                str(tiny_profile_path.with_name("professor-fixture.txt")),
                 "--max-steps",
                 "12",
                 "--seed",
@@ -328,7 +344,7 @@ def test_training_run_writes_versioned_config_and_json_journal(tmp_path, tiny_pr
             "--output",
             str(output),
             "--professor-approval",
-            "Référence : test unitaire, pas un accord réel.",
+            str(tiny_profile_path.with_name("professor-fixture.txt")),
             "--max-steps",
             "12",
             "--seed",
@@ -355,7 +371,7 @@ def test_training_resumes_from_checkpoint_instead_of_restarting(tmp_path, tiny_p
             "--output",
             str(output),
             "--professor-approval",
-            "Référence : test unitaire, pas un accord réel.",
+            str(tiny_profile_path.with_name("professor-fixture.txt")),
             "--max-steps",
             "12",
             "--seed",
@@ -381,7 +397,7 @@ def test_training_resumes_from_checkpoint_instead_of_restarting(tmp_path, tiny_p
             "--output",
             str(resumed_output),
             "--professor-approval",
-            "Référence : test unitaire, pas un accord réel.",
+            str(tiny_profile_path.with_name("professor-fixture.txt")),
             "--max-steps",
             "12",
             "--seed",
