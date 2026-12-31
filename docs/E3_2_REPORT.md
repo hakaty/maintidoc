@@ -1,6 +1,6 @@
 # E3.2 — Dataset candidat et revue humaine
 
-**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset nettoyé compte 813 triplets vérifiés et prêts, dont 44 déjà acceptés humainement ; la revue humaine des 775 restants reste à faire avant E3.3.
+**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset nettoyé compte 813 triplets vérifiés et prêts, dont 44 déjà acceptés humainement ; la revue humaine des 769 restants (813 − 44) reste à faire avant E3.3.
 
 ## E3.2-VALIDATION — Revue IA des 100, revue humaine des 20, accord mesuré
 
@@ -22,7 +22,7 @@ Les verdicts sont figés dans `exports/e32-validation-ai-review.jsonl` : `triple
 
 Le journal `exports/e32-corrections-20b/review.sqlite3` a d’abord été vérifié en lecture seule (20 décisions sur 20 triplets distincts) puis sauvegardé intact dans `exports/e32-corrections-20b-backup-20261231T010212/` avant toute lecture du détail. Les 20 décisions sont **toutes « accepté »**, 0 refus, 0 correction.
 
-Ajoutées aux 24 acceptations déjà connues du dataset (sans chevauchement constaté), le total passe à **44 triplets acceptés humainement sur 819** avant nettoyage (775 restent en attente).
+Ajoutées aux 24 acceptations déjà connues du dataset, le total passe à **44 triplets acceptés humainement**. Après le nettoyage décrit plus bas (819 → 813 triplets), **769 restent en attente sur 813** (813 − 44).
 
 ![Les 20 décisions de la revue humaine, interface chargée](screenshots/e32-validation-interface.png)
 
@@ -45,7 +45,7 @@ Les cellules de catégorie vont de 1 à 4 triplets : un intervalle de confiance 
 ### Limites
 
 - **Un seul relecteur humain** (l’utilisateur) sur les 20 triplets.
-- **Rythme de décision inégal** : les 7 premières décisions ont été prises en 1,6 à 6,3 s chacune (hors un premier délai de 29,6 s), signe d’une revue rapide sur ce sous-groupe ; deux pauses de 107,5 s et 144,9 s séparent les décisions 7 à 9, puis le rythme redevient rapide (1,8 à 5,2 s) pour les décisions 9 à 12 avant de ralentir à nouveau. Les décisions prises en quelques secondes laissent peu de temps pour une relecture complète des deux passages.
+- **Rythme de décision inégal** : 13 des 20 décisions ont été prises en 1,6 à 14,7 s chacune, entrecoupées de six pauses nettement plus longues (29,6 s ; 144,9 s ; 107,5 s ; 29,0 s ; 97,7 s ; 31,6 s) avant les décisions 2, 8, 9, 12, 13 et 20. Les décisions prises en quelques secondes laissent peu de temps pour une relecture complète des deux passages.
 - **5 des 20 triplets expliqués par une IA avant la décision humaine**, selon l’indication de l’utilisateur. Un seul est identifié dans cette session (`e32-04b1f514e0b6fd4b1aaaa758`, exclu du calcul d’accord) ; les 4 autres ne sont pas identifiés ici.
 - **Aucun désaccord observé** : les 19 triplets comparés sont tous acceptés des deux côtés. L’accord de 100 % ne couvre donc que des cas faciles pour les deux parties ; il ne dit rien de la capacité de l’IA ou de l’humain à détecter un vrai défaut (le seul défaut trouvé dans l’échantillon, `e32-05d39dee502398aa7d5f336d`, n’était pas dans le tirage des 20 humains).
 
@@ -82,7 +82,7 @@ La suite complète compte **563 réussites, zéro test ignoré et zéro échec**
 
 ### Conditions restantes avant E3.3
 
-- Revue humaine des 775 triplets encore en attente (sur le lot nettoyé de 813).
+- Revue humaine des 769 triplets encore en attente (sur le lot nettoyé de 813, 813 − 44).
 - Décision sur les deux corrections proposées (score séparé préfixé/naturel en E3.5, extension du train après E3.3) une fois la validation disponible.
 - Accord du professeur avant tout protocole d’annotation automatique alternatif, et mesure de la mémoire d’entraînement réelle sur le GPU de 6 Go.
 

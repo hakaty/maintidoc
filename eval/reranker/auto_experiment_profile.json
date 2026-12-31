@@ -13,10 +13,10 @@
     "release_ollama_and_other_gpu_models_before_run": true
   },
   "dataset": {
-    "manifest": "exports/e32-auto-final/manifest.json",
-    "train": "exports/e32-auto-final/train.jsonl",
-    "validation": "exports/e32-auto-final/validation.jsonl",
-    "test": "exports/e32-auto-final/test.jsonl",
+    "manifest": "exports/e32-validation-final/manifest.json",
+    "train": "exports/e32-validation-final/train.jsonl",
+    "validation": "exports/e32-validation-final/validation.jsonl",
+    "test": "exports/e32-validation-final/test.jsonl",
     "fields": ["triplet.question", "triplet.positive_text", "triplet.negative_text"],
     "required_automatic_status": "AUTO_ACCEPTED",
     "test_used_for_selection": false

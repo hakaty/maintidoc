@@ -394,7 +394,7 @@ Ruff et `git diff --check` ont réussi. Voir le [rapport E3.2-CORRECTIONS](docs/
 
 **Revue IA des 100 triplets.** Les 100 triplets de l’échantillon ont été relus réellement (question et les deux passages mélangés A/B, graine 20261231, sans script de mots-clés), puis comparés aux étiquettes réelles. **99 acceptés, 1 à corriger, 0 refusé.** Le seul cas à corriger (`e32-05d39dee502398aa7d5f336d`) présente une question qui suppose une ligne de tableau alors que le passage montré est un paragraphe de procédure ; l’ancre ne s’y retrouve que dans la légende d’une figure. Les 11 citations OCR/tableau ont été revérifiées avec les vrais outils du projet (OCR Tesseract réelle via PyMuPDF, détection de tableau `find_tables()`) : les 11 sont confirmées sur les PDF réels. Les verdicts sont figés dans `exports/e32-validation-ai-review.jsonl` (méthode `ai_review`, modèle `claude-sonnet-5`), sans écriture dans un journal humain.
 
-**Revue humaine des 20 triplets.** Les 20 décisions (toutes « accepté ») ont été lues depuis `exports/e32-corrections-20b/review.sqlite3` sans modification ; une sauvegarde a été faite avant lecture. Ajoutées aux 24 acceptations déjà connues, le dataset compte désormais **44 triplets acceptés humainement sur 819** (795 → 775 en attente après ces 20 décisions).
+**Revue humaine des 20 triplets.** Les 20 décisions (toutes « accepté ») ont été lues depuis `exports/e32-corrections-20b/review.sqlite3` sans modification ; une sauvegarde a été faite avant lecture. Ajoutées aux 24 acceptations déjà connues, le dataset compte désormais **44 triplets acceptés humainement**. Après le nettoyage décrit plus bas (819 → 813 triplets), **769 restent en attente sur 813** (813 − 44).
 
 ![Les 20 décisions de la revue humaine, interface chargée](docs/screenshots/e32-validation-interface.png)
 
@@ -402,7 +402,7 @@ Ruff et `git diff --check` ont réussi. Voir le [rapport E3.2-CORRECTIONS](docs/
 
 ![Résultats de la revue IA, de la revue humaine et de l’accord mesuré](docs/screenshots/e32-validation-resultats.png)
 
-**Limites.** Un seul relecteur humain. Les 12 premières décisions ont été prises en 1,6 à 6,3 s chacune (hors deux pauses de 108 s et 145 s), plus rapidement que les suivantes. Selon l’indication de l’utilisateur, 5 des 20 triplets ont été expliqués par une IA avant la décision humaine (1 identifié et exclu ci-dessus ; les 4 autres ne sont pas identifiés dans cette session). L’accord mesuré ne porte que sur des cas où les deux parties ont accepté : aucun désaccord ni refus n’a pu être observé pour calibrer la méthode sur un cas difficile.
+**Limites.** Un seul relecteur humain. Rythme de décision inégal : 13 des 20 décisions ont été prises en 1,6 à 14,7 s chacune, entrecoupées de six pauses nettement plus longues (29,6 s ; 144,9 s ; 107,5 s ; 29,0 s ; 97,7 s ; 31,6 s) avant les décisions 2, 8, 9, 12, 13 et 20. Selon l’indication de l’utilisateur, 5 des 20 triplets ont été expliqués par une IA avant la décision humaine (1 identifié et exclu ci-dessus ; les 4 autres ne sont pas identifiés dans cette session). L’accord mesuré ne porte que sur des cas où les deux parties ont accepté : aucun désaccord ni refus n’a pu être observé pour calibrer la méthode sur un cas difficile.
 
 **Défauts trouvés dans les 819 triplets.** La recherche du même défaut (ancre validée seulement via une légende de figure, pas par le corps du passage) a été étendue aux 296 triplets hérités (`source_anchored_hybrid_mining`) : **6 triplets au total** partagent exactement ce défaut (même question « Quelle désignation figure sur la ligne de la carte S-37 ? », même positif, 6 négatifs différents, tous en apprentissage). Aucun autre cas trouvé. Par ailleurs, le libellé interne « archive » du générateur de faits regroupe deux types différents : 8 faits d’archivage réel (séries, registres) et 5 pseudonymes de personnes fictives (dont « alias Merle-4 » et « Grive-2 »), pour 55 triplets au total (16 paires croisées entre les deux types). La catégorie exposée (`category`) de ces 55 triplets reste `documentation` dans tous les cas — aucun impact sur l’entraînement — et un échantillon vérifié directement montre que les négatifs issus de ce mélange restent difficiles (même équipement, document différent, aucune fuite). C’est une question de clarté du libellé interne, pas un défaut du dataset.
 
@@ -416,7 +416,44 @@ La suite complète compte **563 réussites, zéro test ignoré et zéro échec**
 
 ![Suite pytest complète après E3.2-VALIDATION](docs/screenshots/e32-validation-tests.png)
 
-`human_gate` reste faux : 775 triplets restent en attente de décision humaine sur 819, et l’accord du professeur est attendu avant tout protocole d’annotation automatique alternatif. Voir le [rapport E3.2-VALIDATION](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré).
+`human_gate` reste faux : 769 triplets restent en attente de décision humaine sur 813 (813 − 44), et l’accord du professeur est attendu avant tout protocole d’annotation automatique alternatif. Voir le [rapport E3.2-VALIDATION](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré).
+
+## E3.3-PRÉPARATION — Préparer l’entraînement du reranker, sans l’exécuter
+
+**Le modèle reste non adapté à MaintiDoc.** Cette étape prépare uniquement l’entraînement ; `start_training` reste `false`, `human_gate` est inchangé, et aucun entraînement complet n’a été lancé.
+
+**Modèle téléchargé.** `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, révision `1427fd652930e4ba29e8149678df786c240d8825` — la révision résolue par Hugging Face correspond exactement à celle demandée. Seuls les fichiers nécessaires ont été conservés (~470 Mo : poids `safetensors`, tokenizer), après suppression des variantes ONNX/OpenVINO et du doublon `pytorch_model.bin` téléchargés par défaut. Empreinte SHA-256 des poids : `5daeca2481a76b5976a2bdc32f0a78532b6716da4f8cd3ff59460ef8d2f359b4`. Les poids restent dans `models/`, hors Git.
+
+**Longueur de contexte.** Sur les 348 triplets d’apprentissage et 74 de validation, la longueur maximale observée est de **197 tokens** (BPE du modèle), avec **0 % de troncature à 256, 384 ou 512**. 256 est conservé : c’est la plus petite des trois options proposées, donc la plus économe en mémoire, sans perte d’information sur ce lot.
+
+**`eval/reranker/train_reranker.py`** : script gardé. Configuration versionnée et graine fixe écrites dans `config.json` ; FP16 ; accumulation de gradient ; arrêt anticipé sur la validation ; reprise depuis un point de contrôle ; sauvegarde locale uniquement ; journal JSON progressif. Pour qu’une question à nombreux négatifs ne domine pas l’apprentissage, le nombre de négatifs par question est plafonné (8 par défaut, sous-échantillonnage déterministe à graine fixe) : sur l’apprentissage, 16 triplets sur 348 sont ainsi écartés (69 questions). Le chargement **refuse explicitement tout fichier ressemblant à l’ensemble de test**, et revérifie le champ `split` de chaque triplet lu.
+
+Un entraînement complet est refusé sans `--professor-approval` **et** sans `authorization.start_training: true` dans le profil (les deux sont nécessaires). Cette option n’a pas été utilisée pour un entraînement réel. Un essai jetable (`--max-steps` ≤ 10) contourne ces deux conditions : il sert uniquement à mesurer la mémoire GPU et à vérifier le code, jamais à produire un modèle ou une métrique retenue.
+
+**9 nouveaux tests** avec un modèle factice minuscule (aucun téléchargement) : refus de l’ensemble de test (par nom de fichier et par contenu), refus d’un entraînement complet sans accord ou sans `start_training`, passage de l’essai jetable sans accord, plafonnement déterministe des négatifs par question, détection de fuite entre ensembles, et — en conditions réelles sur ce modèle factice — reproductibilité à graine fixe, écriture du journal JSON et de la configuration versionnée, et reprise effective depuis un point de contrôle.
+
+![Sortie réelle de la suite pytest après E3.3-préparation](docs/screenshots/e33-prep-tests.png)
+
+**Modèle d’origine évalué sur la validation seule (29 questions, 74 triplets).** MRR@10 = 1,0 ; nDCG@5 = 1,0 ; part des paires bien classées = 1,0 (74/74), identique sur les questions préfixées (14 questions) et naturelles (15 questions). **29 questions limitent fortement la portée de ce résultat** : un échantillon aussi petit peut atteindre un score parfait sans garantir la même séparation sur les 813 triplets ou sur des données inédites. Le modèle reste le point de contrôle générique MS MARCO, non adapté au corpus MaintiDoc.
+
+![Résultats du modèle d’origine sur la validation seule](docs/screenshots/e33-prep-modele-origine.png)
+
+**GPU vérifié libre** avant toute mesure : 0 Mio / 6144 Mio utilisés, 0 % d’utilisation. Seuls `dwm.exe` (compositeur Windows, négligeable) et le service Ollama (inactif, aucun modèle chargé en VRAM) apparaissaient ; rien n’a été arrêté.
+
+**Mémoire mesurée par un essai jetable** (≤ 10 pas, copie supprimée après coup, aucun score publié) : quatre configurations à comparer sur la validation lors d’une future session, estimations de durée fondées sur les pas mesurés (hors évaluation et sauvegarde, donc des minimums) :
+
+| Configuration | Lot effectif | Mémoire GPU mesurée | Part des 6 Go | Durée estimée (3 époques) |
+| --- | ---: | ---: | ---: | ---: |
+| A — conservatrice (lot 2, accumulation 8) | 16 | 3 228 Mio | 52,5 % | ≈ 6,4 min |
+| B — équilibrée (lot 4, accumulation 4) | 16 | 3 728 Mio | 60,7 % | ≈ 4,9 min |
+| C — rapide (lot 8, accumulation 2) | 16 | 5 064 Mio | 82,4 % | ≈ 3,0 min |
+| D — grand lot effectif (lot 4, accumulation 8) | 32 | 4 132 Mio | 67,3 % | ≈ 1,2 min |
+
+Les quatre tiennent dans les 6 Go. La configuration C laisse la plus petite marge (≈ 1,1 Go) une fois l’évaluation périodique de la validation ajoutée lors d’un vrai run ; A et B offrent la marge la plus confortable.
+
+![Mémoire GPU mesurée par l’essai jetable, quatre configurations](docs/screenshots/e33-prep-memoire-gpu.png)
+
+Voir le [rapport E3.3-PRÉPARATION](docs/E3_3_REPORT.md) pour le détail complet. Arrêt avant l’entraînement, comme demandé.
 
 ## Avancement
 
@@ -439,7 +476,7 @@ La suite complète compte **563 réussites, zéro test ignoré et zéro échec**
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-VALIDATION, 813 triplets nettoyés, 44 acceptés humainement, 775 en attente](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré). |
+| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-VALIDATION, 813 triplets nettoyés, 44 acceptés humainement, 769 en attente](docs/E3_2_REPORT.md#e32-validation--revue-ia-des-100-revue-humaine-des-20-accord-mesuré) · [E3.3-PRÉPARATION, script d'entraînement gardé, modèle non adapté](docs/E3_3_REPORT.md). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I
