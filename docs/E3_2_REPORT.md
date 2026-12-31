@@ -1,6 +1,85 @@
 # E3.2 — Dataset candidat et revue humaine
 
-**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset technique compte 819 triplets vérifiés et prêts ; la revue humaine complète reste à faire avant E3.3.
+**E3.2 — PARTIELLEMENT TERMINÉE.** Le dataset technique compte 819 triplets vérifiés et prêts, dont 24 déjà acceptés humainement ; la revue humaine des 795 restants reste à faire avant E3.3.
+
+## E3.2-CORRECTIONS — Corrections finales et publication
+
+Reprise à partir du commit `8012cd7275ade67b65c7524a1f239f1c350d5e04`, sans modifier le dataset exporté ni les tests existants.
+
+### Corrections de formulation
+
+Le rapport et le README d’E3.2-RECOVERY affirmaient qu’aucun des 819 triplets n’avait de décision humaine. C’est inexact : **24 triplets (22 ajoutés par la reprise, 2 déjà présents dans le lot préservé) ont déjà une acceptation humaine** ; **795 restent en attente**. Toutes les occurrences ont été corrigées dans le README et dans ce rapport.
+
+Le rapport affirmait aussi que le test ignoré de la suite pytest était préexistant. C’est également inexact : E3.2-AUTO comptait 553 réussites et zéro ignoré. Voir ci-dessous la cause réelle et sa correction.
+
+### Le test ignoré n’était pas préexistant
+
+`tests/test_export_import.py::test_export_and_restore_round_trip_into_scratch_db` passe par un `pg_dump`/`psql` réel en TCP direct (jamais `docker compose exec`, cf. le commentaire M7.5 dans `scripts/export_index.py`) suivi d’une restauration via `docker compose exec -T db psql`. Sur ce poste, PostgreSQL 18 est installé (`C:\Program Files\PostgreSQL\18\bin`) mais son dossier `bin` n’était pas sur le `PATH` : `pg_dump` levait `WinError 2` (exécutable introuvable), d’où le `pytest.skip` sur ce test précis.
+
+`tests/conftest.py` ajoute désormais ce dossier au `PATH` du **processus pytest uniquement**, et seulement si `pg_dump` est introuvable sur le `PATH` existant — jamais de modification du `PATH` persistant de Windows, et le test lui-même n’a pas été touché. Avec cette correction, le test passe réellement (restauration dans une base `maintidoc_import_test` jetable, jamais la base `maintidoc`) :
+
+```
+tests/test_export_import.py::test_export_and_restore_round_trip_into_scratch_db PASSED
+```
+
+La suite complète passe de 552 à **553 réussites, zéro test ignoré, zéro échec**.
+
+### Dix nouveaux tests pour recovery.py et recovery_facts.py
+
+`eval/reranker/recovery.py` et `recovery_facts.py` (568 lignes à eux deux) n’avaient aucune couverture dédiée. `tests/test_reranker_recovery.py` ajoute :
+
+| Test | Scénario couvert |
+| --- | --- |
+| `test_quote_state_flags_missing_or_unverifiable_citation` | Citation absente, hors du passage extrait, absente du PDF réel, ou ne couvrant aucun indice de réponse |
+| `test_diagnose_aggregates_uncertain_causes_without_calling_models` | Agrégation du diagnostic sans appel Ollama |
+| `test_restore_agreements_requires_both_models_to_agree_and_a_confirmed_quote` | Désaccord entre les deux modèles → cas exclu ; accord → cas restauré |
+| `test_restore_agreements_never_touches_protected_test_split` | Le test historique n’est jamais candidat à la restauration automatique |
+| `test_confirmed_quote_rejects_missing_or_unsupported_citation` | Seed absent, indice non concordant, citation non attestée dans le PDF |
+| `test_distinguishable_rejects_a_candidate_that_could_itself_answer_the_question` | Faux négatif : un candidat qui mentionne la réponse positive est rejeté |
+| `test_pairs_drops_duplicate_answers_and_cross_split_question_leaks` | Doublon de réponse sur une même édition écarté ; question déjà utilisée ailleurs écartée (fuite) |
+| `test_same_answer_requires_comparable_length_and_shared_wording` | Comparaison de réponses courtes/longues |
+| `test_build_result_preserves_prior_lot_and_human_acceptance` | Bout en bout : préservation du lot E3.2-AUTO et des acceptations humaines |
+| `test_build_result_rejects_a_mutated_historical_test_triplet` | Bout en bout : `ValueError("Le test historique a été modifié.")` si le test historique diffère |
+
+Les deux derniers tests appellent réellement `recovery.build_result()` avec un corpus synthétique construit en mémoire (PDF réels générés par PyMuPDF, `load_review_corpus` substitué pour éviter une dépendance PostgreSQL), plutôt que de dupliquer la condition de garde. Ruff et `git diff --check` passent sur ce fichier ; aucun test existant n’a été modifié.
+
+### Répartition et biais documentés
+
+Le lot compte 354 triplets d’apprentissage (70 questions distinctes), 74 de validation (29 questions) et 391 de test (105 questions), 204 questions distinctes au total. Sur les 523 nouveaux triplets source-contrastés de la reprise, **384 (73,4 %) sont placés en test**, 105 en apprentissage, 34 en validation — le test est presque entièrement composé de nouveaux triplets (384 des 391).
+
+![Répartition réelle des 819 triplets et des questions par ensemble](screenshots/e32-corrections-repartition.png)
+
+Mesure indépendante du biais du préfixe de question (« Équipement (rôle, édition vX) : ... ») : en comparant, via les catalogues documentaires (pas une heuristique sur le nom de fichier), l’équipement et l’édition réels du positif et du négatif de chaque triplet préfixé, **375 des 503 triplets préfixés (74,6 %), soit 45,8 % des 819 triplets**, sont résolubles par la seule différence d’équipement ou d’édition dans le préfixe — sans lire le contenu du passage. Les 128 restants partagent le même équipement et la même édition entre positif et négatif et exigent la lecture du passage.
+
+![Mesure du biais : triplets résolubles par le seul préfixe de la question](screenshots/e32-corrections-biais.png)
+
+**Correction proposée, non appliquée.** Retirer le préfixe « Équipement (rôle, édition vX) : » du texte de la question envoyée au reranker (`recovery_facts.build_facts`, ligne du `question = f"{model} (...) : {raw_question}"`), en le conservant uniquement comme métadonnée de preuve (`fact_proof`). Cela forcerait la lecture du passage pour distinguer positif et négatif sur l’ensemble des 375 triplets concernés, au prix de questions moins naturelles pour une éventuelle réutilisation humaine. Non appliqué : affecterait le dataset déjà exporté et nécessiterait une nouvelle revue de non-régression sur les 24 acceptations humaines existantes.
+
+**Extension du train proposée, non appliquée.** Le train ne couvre que 70 questions distinctes contre 105 en test, et reçoit la plus petite part des nouveaux triplets (105 sur 523). En s’appuyant sur la densité observée dans `recovery_facts_v1.txt` (69 éditions pour environ 127 faits, soit ~1,8 fait par fiche, et 217 faits pour 523 triplets, soit ~2,4 triplets par fait), ajouter 15 à 20 nouvelles fiches synthétiques sur les équipements déjà affectés au train par la partition E3.1 (Lagon 27, Dune 58 pour les pompes ; Cobalt 52, Mistral 68 pour les compresseurs), sans déplacer aucun équipement de test ou de validation, apporterait environ 30 à 40 faits et 70 à 100 triplets d’apprentissage supplémentaires. Non appliqué : nécessiterait de nouvelles fiches synthétiques et une nouvelle revue de couverture.
+
+### Échantillon de 100 triplets préparé pour la revue
+
+Un échantillon stratifié et déterministe (sans tirage aléatoire) de 100 triplets a été construit depuis `exports/e32-recovery-final/dataset_verified.jsonl` : 51 apprentissage, 23 validation, 26 test ; les 12 équipements représentés ; répartition par origine (15 lot E3.2-AUTO préservé, 5 acceptations humaines, 20 accords entre modèles dont **les 11 citations OCR ou tableau** identifiées en E3.2-RECOVERY, 60 nouveaux triplets source-contrastés). Fichiers : `exports/e32-corrections-sample/sample.jsonl` (triplets seuls, format attendu par l’interface) et `manifest.json` (composition). Aucune décision n’a été prise sur l’échantillon.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run eval/reranker/review_app.py --server.address 127.0.0.1 --server.port 8512 -- --dataset exports/e32-corrections-sample/sample.jsonl --state exports/e32-corrections-sample/review.sqlite3
+```
+
+L’ouverture réelle de l’interface sur cet échantillon confirme 100 triplets en attente et zéro décision, et s’ouvre sur la première citation OCR forcée dans l’échantillon.
+
+![Échantillon de 100 triplets ouvert dans l’interface de revue](screenshots/e32-corrections-revue.png)
+
+### Tests et publication
+
+Avec le correctif d’environnement et les dix nouveaux tests, la suite complète compte **563 réussites, zéro test ignoré et zéro échec** en 279,65 s. Ruff et `git diff --check` ont réussi.
+
+![Suite pytest complète après les corrections E3.2](screenshots/e32-corrections-tests.png)
+
+### Conditions restantes avant E3.3
+
+- Revue humaine des 795 triplets en attente (l’échantillon de 100 préparé ici peut servir de point de départ).
+- Décision sur les deux corrections proposées (préfixe de question, extension du train) avant de les appliquer.
+- Mesure de la mémoire d’entraînement réelle sur le GPU de 6 Go.
 
 ## E3.2-RECOVERY — Reprise déterministe après interruption
 
@@ -52,7 +131,7 @@ Les 143 triplets E3.2-AUTO, les 24 acceptations humaines (22 distinctes du lot p
 | Fuites entre ensembles | 0 |
 | Couverture des 12 équipements | Complète |
 | `technical_experimental_ready` | Vrai |
-| `human_gate.passed` | Faux (819 triplets en attente de décision humaine) |
+| `human_gate.passed` | Faux (24/819 triplets déjà acceptés humainement, 795 en attente) |
 | `final_protocol_ready` | Faux |
 
 Une vérification indépendante en dehors du pipeline (identifiants, triplets `(question, positif, négatif)` complets, couverture par équipement) confirme ces décomptes : 819 identifiants uniques, zéro triplet `(question, positif, négatif)` réellement dupliqué, et les 12 groupes d’équipement tous représentés. Le lot reste dans la fourchette demandée de 800 à 1 500 triplets sans assouplissement des critères de vérification.
@@ -65,7 +144,7 @@ L’overlay `eval/reranker/requirements-e33.txt` (`datasets==4.8.5`, `accelerate
 
 ### Tests et publication
 
-La suite complète passe à **552 réussites, 1 test ignoré (préexistant) et zéro échec** en 277,54 s (contre 553 réussites avant, soit la même volumétrie de tests ; aucun test existant n’a été modifié). Ruff et `git diff --check` ont réussi.
+La suite complète passe à **552 réussites, 1 test ignoré et zéro échec** en 277,54 s (contre 553 réussites avant, soit la même volumétrie de tests ; aucun test existant n’a été modifié). *(Correction E3.2-CORRECTIONS : ce test n’était pas préexistant — voir la section dédiée.)* Ruff et `git diff --check` ont réussi.
 
 ![Suite pytest complète après la reprise E3.2-RECOVERY](screenshots/e32-recovery-tests.png)
 
@@ -73,7 +152,7 @@ Les exports complets (`dataset_verified.jsonl`, `human_reviewed.jsonl`, `new_sou
 
 ### Conditions restantes avant E3.3
 
-- Revue humaine explicite des 819 triplets (ou du sous-ensemble retenu) via l’interface locale de revue, pour satisfaire `human_gate` et `final_protocol_ready`.
+- Revue humaine explicite des 795 triplets encore en attente (ou du sous-ensemble retenu) via l’interface locale de revue, pour satisfaire `human_gate` et `final_protocol_ready`.
 - Décision du professeur si un protocole d’annotation automatique alternatif (sans revue humaine intégrale) doit être adopté pour l’entraînement expérimental.
 - Mesure de la mémoire d’entraînement réelle et de la taille de lot effective sur le GPU de 6 Go avant de lancer E3.3.
 

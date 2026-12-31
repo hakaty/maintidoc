@@ -348,17 +348,47 @@ La reprise part de `518cced`. Les 803 cas incertains hérités d’E3.2-AUTO ont
 
 ![Reconstruction déterministe du dataset du reranker](docs/screenshots/e32-recovery-statistiques.png)
 
-Les 143 triplets validés d’E3.2-AUTO, les 24 acceptations humaines et les frontières train/validation/test d’E3.1 sont préservés à l’identique (vérification d’égalité automatique dans le code, qui a réussi). Le lot final compte **819 triplets** (354 apprentissage, 74 validation, 391 test), zéro doublon exact, zéro quasi-doublon de question, zéro passage quasi dupliqué entre ensembles et zéro fuite, avec une couverture complète des 12 équipements. `technical_experimental_ready` est vrai ; `human_gate` reste faux tant qu’aucun des 819 triplets n’a reçu de décision humaine explicite.
+Les 143 triplets validés d’E3.2-AUTO, les 24 acceptations humaines et les frontières train/validation/test d’E3.1 sont préservés à l’identique (vérification d’égalité automatique dans le code, qui a réussi). Le lot final compte **819 triplets** (354 apprentissage, 74 validation, 391 test), zéro doublon exact, zéro quasi-doublon de question, zéro passage quasi dupliqué entre ensembles et zéro fuite, avec une couverture complète des 12 équipements. **24 des 819 triplets** ont déjà une acceptation humaine (22 ajoutés par la reprise, 2 déjà présents dans le lot préservé) ; **795 restent en attente**. `technical_experimental_ready` est vrai ; `human_gate` reste faux tant que ces 795 triplets n’ont pas reçu de décision humaine explicite.
 
 ![Contrôles documentaires et préparation expérimentale](docs/screenshots/e32-recovery-controles.png)
 
 `datasets`, `accelerate` et leurs dépendances (overlay `eval/reranker/requirements-e33.txt`) ont été installés dans le venv existant aux côtés de `sentence-transformers` 6.2.0 déjà présent, sans lancer d’entraînement.
 
-La suite complète compte **552 réussites, un test ignoré préexistant et zéro échec** en 277,54 s. Ruff et `git diff --check` ont réussi.
+La suite complète compte **552 réussites, un test ignoré et zéro échec** en 277,54 s. *(Correction E3.2-CORRECTIONS : ce test ignoré n’était pas préexistant — voir ci-dessous.)* Ruff et `git diff --check` ont réussi.
 
 ![Suite pytest complète après la reprise E3.2-RECOVERY](docs/screenshots/e32-recovery-tests.png)
 
-Les exports locaux (`dataset_verified.jsonl`, `train.jsonl`, `validation.jsonl`, `test.jsonl`, `report.json`, `manifest.json`) restent sous `exports/e32-recovery-final/`, hors Git. Voir le [rapport E3.2-RECOVERY](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). La revue humaine des 819 triplets reste à réaliser avant E3.3.
+Les exports locaux (`dataset_verified.jsonl`, `train.jsonl`, `validation.jsonl`, `test.jsonl`, `report.json`, `manifest.json`) restent sous `exports/e32-recovery-final/`, hors Git. Voir le [rapport E3.2-RECOVERY](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). La revue humaine des 795 triplets encore en attente reste à réaliser avant E3.3.
+
+## E3.2-CORRECTIONS — Corrections finales et publication
+
+Trois erreurs de formulation du rapport E3.2-RECOVERY sont corrigées : **24 des 819 triplets** ont déjà une acceptation humaine (22 ajoutés par la reprise, 2 déjà présents dans le lot préservé) et **795 restent en attente**, pas 819 ; le test ignoré de la suite pytest n’était **pas préexistant**.
+
+Ce test ignoré (`test_export_and_restore_round_trip_into_scratch_db`) attendait `pg_dump`/`psql` sur le `PATH`, absents alors que PostgreSQL 18 était installé sans y figurer. `tests/conftest.py` ajoute désormais ces outils au `PATH` de la session pytest uniquement (sans toucher au `PATH` persistant de Windows, ni au test lui-même) lorsqu’ils sont introuvables. La suite complète passe de 552 à **553 réussites, zéro test ignoré et zéro échec**.
+
+Dix nouveaux tests couvrent `eval/reranker/recovery.py` et `recovery_facts.py`, jusqu’ici sans couverture dédiée : préservation du lot E3.2-AUTO et des annotations humaines, rejet d’un test historique modifié, citation absente ou non vérifiable dans le PDF, désaccord entre les deux modèles, négatif qui pourrait lui-même répondre à la question (faux négatif), doublon de réponse sur une même édition et fuite de question entre lots. Avec ces dix tests, la suite complète compte **563 réussites, zéro test ignoré et zéro échec** en 279,65 s.
+
+![Suite pytest complète après les corrections E3.2](docs/screenshots/e32-corrections-tests.png)
+
+**Répartition documentée.** Le lot compte 354 triplets d’apprentissage (70 questions distinctes), 74 de validation (29 questions) et 391 de test (105 questions). Sur les 523 nouveaux triplets de la reprise, **384 (73,4 %) sont placés en test** contre 105 en apprentissage et 34 en validation : le test est presque entièrement composé de nouveaux triplets (384 sur 391).
+
+![Répartition réelle des 819 triplets et des questions par ensemble](docs/screenshots/e32-corrections-repartition.png)
+
+**Biais du préfixe mesuré.** Les questions des triplets source-contrastés portent un préfixe explicite « Équipement (rôle, édition vX) : ... ». En comparant l’équipement et l’édition réels du positif et du négatif (via les catalogues documentaires, pas une heuristique sur le nom de fichier), **375 des 503 triplets préfixés (74,6 %), soit 45,8 % des 819 triplets**, sont résolubles par la seule différence d’équipement ou d’édition dans le préfixe, sans lire le passage. *Correction proposée, non appliquée* : retirer ce préfixe du texte envoyé au reranker et le conserver uniquement comme métadonnée de preuve, pour forcer la lecture du contenu.
+
+![Mesure du biais : triplets résolubles par le seul préfixe de la question](docs/screenshots/e32-corrections-biais.png)
+
+**Extension du train proposée, non appliquée.** Le train ne couvre que 70 questions contre 105 en test. En s’appuyant sur la densité observée (~1,8 fait par fiche, ~2,4 triplets par fait), ajouter 15 à 20 nouvelles fiches synthétiques sur les équipements déjà affectés au train par E3.1 (Lagon 27, Dune 58, Cobalt 52, Mistral 68 — sans déplacer aucun équipement de test ni de validation) apporterait environ 30 à 40 faits et 70 à 100 triplets d’apprentissage supplémentaires, rapprochant le train du test en volume et en diversité de questions.
+
+**Échantillon de revue préparé.** Un échantillon stratifié de 100 triplets (51 apprentissage, 23 validation, 26 test ; les 12 équipements représentés ; les 11 citations OCR/tableau de la reprise incluses) est prêt dans `exports/e32-corrections-sample/sample.jsonl`, sans aucune décision prise. Lancer la revue :
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run eval/reranker/review_app.py --server.address 127.0.0.1 --server.port 8512 -- --dataset exports/e32-corrections-sample/sample.jsonl --state exports/e32-corrections-sample/review.sqlite3
+```
+
+![Échantillon de 100 triplets ouvert dans l’interface de revue](docs/screenshots/e32-corrections-revue.png)
+
+Ruff et `git diff --check` ont réussi. Voir le [rapport E3.2-CORRECTIONS](docs/E3_2_REPORT.md#e32-corrections--corrections-finales-et-publication). La revue humaine des 795 triplets en attente reste à réaliser avant E3.3.
 
 ## Avancement
 
@@ -381,7 +411,7 @@ Les exports locaux (`dataset_verified.jsonl`, `train.jsonl`, `validation.jsonl`,
 | --- | --- |
 | 1 | RAG multimodal. Partie I et corpus multidocument M10 vérifiés. |
 | 2 | Orchestration agentique et MCP. [E2.1, serveur de maintenance](docs/MCP.md) · [E2.2, client et graphe explicite](docs/LANGGRAPH.md) · [E2.3, approbation humaine](docs/E2_3_REPORT.md) · [E2.4, interface Streamlit](docs/E2_4_REPORT.md) · [E2.5, validation et démonstration](docs/E2_5_REPORT.md). |
-| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-RECOVERY, 819 triplets reconstruits en attente de revue humaine](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). |
+| 3 | [E3.1, référence du reranker](docs/E3_1_REPORT.md) · [E3.2-RECOVERY, 819 triplets reconstruits, 24 déjà acceptés humainement, 795 en attente](docs/E3_2_REPORT.md#e32-recovery--reprise-déterministe-après-interruption). |
 | 4 | Telegram/Discord, sécurité et déploiement. |
 
 ## Documents de la Partie I
